@@ -6,7 +6,11 @@
   const IMG = "https://cb-fitness-studio.com/wp-content/uploads/2026/";
 
   function st() {
-    if (!A.ui.c) A.ui.c = { auth: false, tab: "corsi", sub: "gruppo", day: 0, filtro: "tutti", servizio: null, dayApp: 1 };
+    if (!A.ui.c) {
+      let day = 0;
+      while (day < 7 && !A.S.lezioni.some(l => A.sameDay(l.inizio, A.addDays(A.S.oggi, day)) && l.inizio > A.S.now)) day++;
+      A.ui.c = { auth: false, tab: "corsi", sub: "gruppo", day: day % 7, filtro: "tutti", servizio: null, dayApp: day % 7 || 1 };
+    }
     return A.ui.c;
   }
 
