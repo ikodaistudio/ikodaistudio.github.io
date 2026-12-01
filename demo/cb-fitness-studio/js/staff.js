@@ -243,7 +243,7 @@
     const tot = mese.reduce((n, m) => n + m.importo, 0);
     const app = mese.filter(m => m.metodo === "app").reduce((n, m) => n + m.importo, 0);
     const cat = {};
-    mese.forEach(m => { const p = A.prodotto(m.prodotto); const k = p.tipo === "quota" ? "Iscrizioni" : p.categoria === "gruppo" ? "Matwork, Barre e Yoga" : p.categoria === "reformer" ? "Reformer" : "Personal e coppia"; cat[k] = (cat[k] || 0) + m.importo; });
+    mese.forEach(m => { const p = A.prodotto(m.prodotto); const k = p.tipo === "quota" ? "Iscrizioni" : p.categoria === "gruppo" ? "Matwork, Barra e Yoga" : p.categoria === "reformer" ? "Reformer" : "Personal e coppia"; cat[k] = (cat[k] || 0) + m.importo; });
     const max = Math.max(1, ...Object.values(cat));
     const meseNome = A.S.now.toLocaleDateString("it-IT", { month: "long", year: "numeric" });
     let h = titolo("Incassi", "Visibili solo alla titolare. Mese di " + meseNome + ".", '<button type="button" class="btn sm ghost" data-action="s-csv-incassi">' + I("download") + "Esporta per il commercialista</button>");

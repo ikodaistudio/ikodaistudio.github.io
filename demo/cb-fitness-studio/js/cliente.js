@@ -79,7 +79,7 @@
   function benvenuto() {
     return '<div class="welcome" style="--hero:url(' + IMG + '07/hero.jpg)">' +
       '<div class="welcome-in"><img src="' + IMG + '07/logo-white.png" alt="CB Fitness Studio, Chiara Belotti" class="welcome-logo" width="180" height="136">' +
-      '<p class="welcome-sub">Pilates Reformer, Matwork, Barre e Yoga in piccoli gruppi a Mazzano.</p>' +
+      '<p class="welcome-sub">Pilates Reformer, Matwork, Barra e Yoga in piccoli gruppi a Mazzano.</p>' +
       '<div class="welcome-actions"><button type="button" class="btn light" data-action="c-login">Entra come cliente già iscritta</button>' +
       '<button type="button" class="btn outline-light" data-action="c-nuova">Nuova iscrizione</button>' +
       '<p class="welcome-note">Nella versione definitiva qui si accede con email e password, oppure con Google o Apple.</p></div></div></div>';

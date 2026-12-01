@@ -29,7 +29,7 @@
   const corsi = [
     { id: "reformer", nome: "Pilates Reformer", tipo: "gruppo", categoria: "reformer", docente: "laura", durata: 55, posti: 4, descr: "Pilates su macchinario in piccolo gruppo." },
     { id: "matwork", nome: "Pilates Matwork", tipo: "gruppo", categoria: "gruppo", docente: "laura", durata: 55, posti: 6, descr: "Pilates a corpo libero e piccoli attrezzi." },
-    { id: "barre", nome: "Barre", tipo: "gruppo", categoria: "gruppo", docente: "chiara", durata: 50, posti: 6, descr: "Lavoro alla sbarra tra danza, pilates e tonificazione." },
+    { id: "barre", nome: "Barra", tipo: "gruppo", categoria: "gruppo", docente: "chiara", durata: 50, posti: 6, descr: "Lavoro alla sbarra tra danza, pilates e tonificazione." },
     { id: "yoga", nome: "Yoga", tipo: "gruppo", categoria: "gruppo", docente: "sara", durata: 60, posti: 6, descr: "Lezione di yoga adatta a tutti i livelli." },
     { id: "personal", nome: "Personal training", tipo: "individuale", categoria: "personal", docente: "chiara", durata: 60, posti: 1, descr: "Un'ora dedicata, con un programma costruito sui propri obiettivi." },
     { id: "coppia", nome: "Allenamento di coppia", tipo: "individuale", categoria: "coppia", docente: "chiara", durata: 60, posti: 2, descr: "Per due persone, amiche o partner, con un unico programma." }
