@@ -27,35 +27,35 @@
 
   // Tipi di attività. categoria decide quale carnet si può usare.
   const corsi = [
-    { id: "matwork", nome: "Pilates Matwork", tipo: "gruppo", categoria: "gruppo", docente: "laura", durata: 55, posti: 5, descr: "Pilates a corpo libero e piccoli attrezzi, in miniclass." },
-    { id: "yoga", nome: "Yoga", tipo: "gruppo", categoria: "gruppo", docente: "sara", durata: 60, posti: 5, descr: "Lezione di yoga in miniclass, adatta a tutti i livelli." },
-    { id: "funzionale", nome: "Miniclass Funzionale", tipo: "gruppo", categoria: "gruppo", docente: "chiara", durata: 55, posti: 5, descr: "Forza e condizionamento in gruppi da 3 a 5 persone." },
+    { id: "reformer", nome: "Pilates Reformer", tipo: "gruppo", categoria: "reformer", docente: "laura", durata: 55, posti: 4, descr: "Pilates su macchinario in piccolo gruppo." },
+    { id: "matwork", nome: "Pilates Matwork", tipo: "gruppo", categoria: "gruppo", docente: "laura", durata: 55, posti: 6, descr: "Pilates a corpo libero e piccoli attrezzi." },
+    { id: "barre", nome: "Barre", tipo: "gruppo", categoria: "gruppo", docente: "chiara", durata: 50, posti: 6, descr: "Lavoro alla sbarra tra danza, pilates e tonificazione." },
+    { id: "yoga", nome: "Yoga", tipo: "gruppo", categoria: "gruppo", docente: "sara", durata: 60, posti: 6, descr: "Lezione di yoga adatta a tutti i livelli." },
     { id: "personal", nome: "Personal training", tipo: "individuale", categoria: "personal", docente: "chiara", durata: 60, posti: 1, descr: "Un'ora dedicata, con un programma costruito sui propri obiettivi." },
-    { id: "coppia", nome: "Allenamento di coppia", tipo: "individuale", categoria: "coppia", docente: "chiara", durata: 60, posti: 2, descr: "Per due persone, amiche o partner, con un unico programma." },
-    { id: "reformer", nome: "Pilates Reformer 1:1", tipo: "individuale", categoria: "reformer", docente: "laura", durata: 55, posti: 1, descr: "Pilates su macchinario, solo in formato individuale." }
+    { id: "coppia", nome: "Allenamento di coppia", tipo: "individuale", categoria: "coppia", docente: "chiara", durata: 60, posti: 2, descr: "Per due persone, amiche o partner, con un unico programma." }
   ];
 
   // Listino ipotetico, da sostituire con quello vero.
   const listino = [
     { id: "iscrizione", nome: "Quota associativa e tessera annuale", prezzo: 40, tipo: "quota" },
-    { id: "singola-gruppo", nome: "Lezione singola in miniclass", prezzo: 18, tipo: "singola", categoria: "gruppo" },
-    { id: "carnet-gruppo-10", nome: "Carnet 10 lezioni in miniclass", prezzo: 160, tipo: "carnet", categoria: "gruppo", ingressi: 10, validitaGiorni: 120 },
-    { id: "abb-mensile", nome: "Abbonamento mensile · 8 lezioni in miniclass", prezzo: 110, tipo: "abbonamento", categoria: "gruppo", ingressi: 8, validitaGiorni: 30 },
+    { id: "singola-gruppo", nome: "Lezione singola di gruppo", prezzo: 18, tipo: "singola", categoria: "gruppo" },
+    { id: "carnet-gruppo-10", nome: "Carnet 10 lezioni di gruppo", prezzo: 160, tipo: "carnet", categoria: "gruppo", ingressi: 10, validitaGiorni: 120 },
+    { id: "abb-mensile", nome: "Abbonamento mensile · 8 lezioni di gruppo", prezzo: 110, tipo: "abbonamento", categoria: "gruppo", ingressi: 8, validitaGiorni: 30 },
     { id: "singola-personal", nome: "Personal training singolo", prezzo: 50, tipo: "singola", categoria: "personal" },
     { id: "carnet-personal-10", nome: "Carnet 10 personal training", prezzo: 450, tipo: "carnet", categoria: "personal", ingressi: 10, validitaGiorni: 180 },
     { id: "singola-coppia", nome: "Allenamento di coppia (totale per due)", prezzo: 70, tipo: "singola", categoria: "coppia" },
-    { id: "singola-reformer", nome: "Reformer 1:1 singolo", prezzo: 55, tipo: "singola", categoria: "reformer" },
-    { id: "carnet-reformer-5", nome: "Carnet 5 lezioni Reformer 1:1", prezzo: 260, tipo: "carnet", categoria: "reformer", ingressi: 5, validitaGiorni: 90 }
+    { id: "singola-reformer", nome: "Lezione singola Reformer", prezzo: 28, tipo: "singola", categoria: "reformer" },
+    { id: "carnet-reformer-10", nome: "Carnet 10 lezioni Reformer", prezzo: 250, tipo: "carnet", categoria: "reformer", ingressi: 10, validitaGiorni: 120 }
   ];
 
   // Programmazione settimanale delle lezioni di gruppo (1 = lunedì).
   const settimana = [
-    [1, "09:30", "matwork"], [1, "18:30", "yoga"], [1, "19:45", "funzionale"],
-    [2, "07:30", "funzionale"], [2, "12:30", "matwork"], [2, "18:30", "matwork"],
-    [3, "09:30", "yoga"], [3, "19:00", "matwork"], [3, "18:00", "funzionale"],
-    [4, "12:30", "funzionale"], [4, "18:30", "yoga"], [4, "19:45", "matwork"],
-    [5, "09:30", "matwork"], [5, "18:00", "funzionale"],
-    [6, "09:30", "matwork"], [6, "10:45", "yoga"]
+    [1, "09:30", "matwork"], [1, "17:30", "reformer"], [1, "18:30", "yoga"], [1, "19:45", "barre"],
+    [2, "07:30", "reformer"], [2, "12:30", "matwork"], [2, "18:30", "reformer"], [2, "19:30", "matwork"],
+    [3, "09:30", "yoga"], [3, "18:00", "barre"], [3, "19:00", "reformer"],
+    [4, "12:30", "reformer"], [4, "18:30", "yoga"], [4, "19:45", "matwork"],
+    [5, "09:30", "reformer"], [5, "18:00", "barre"], [5, "19:00", "matwork"],
+    [6, "09:30", "reformer"], [6, "10:45", "yoga"]
   ];
 
   // Disponibilità per gli appuntamenti individuali, per docente e giorno.
@@ -64,7 +64,7 @@
     laura: { 1: [["10:30", "13:00"], ["16:00", "18:00"]], 2: [["14:00", "18:00"]], 3: [["10:30", "13:00"], ["16:00", "19:00"]], 4: [["09:00", "12:00"], ["16:00", "19:00"]], 5: [["10:30", "13:00"]], 6: [] },
     sara: {}
   };
-  const confermaManuale = { chiara: false, laura: true, sara: false };
+  const confermaManuale = { chiara: true, laura: false, sara: false };
 
   const nomi = [
     ["Giulia", "Ferrari"], ["Martina", "Bonetti"], ["Francesca", "Zanola"], ["Elisa", "Gatti"], ["Valentina", "Bertoli"],
@@ -118,7 +118,7 @@
       return e;
     }
     ent(clienti[0], "carnet-gruppo-10", 6, 64);
-    ent(clienti[0], "carnet-reformer-5", 1, 5);
+    ent(clienti[0], "carnet-reformer-10", 1, 5);
     ent(clienti[1], "abb-mensile", 3, 12, { rinnovoAuto: true });
     ent(clienti[2], "carnet-gruppo-10", 2, 6);
     ent(clienti[3], "carnet-personal-10", 7, 120);
@@ -126,7 +126,7 @@
     ent(clienti[5], "abb-mensile", 6, 22, { rinnovoAuto: true });
     ent(clienti[6], "carnet-gruppo-10", 0, 30);
     ent(clienti[7], "carnet-gruppo-10", 4, 40);
-    ent(clienti[8], "carnet-reformer-5", 3, 50);
+    ent(clienti[8], "carnet-reformer-10", 3, 50);
     ent(clienti[9], "abb-mensile", 5, 18);
     ent(clienti[10], "carnet-gruppo-10", 1, 3);
     ent(clienti[11], "carnet-gruppo-10", 8, 90);
@@ -182,9 +182,9 @@
       const corso = corsi.find(c => c.id === corsoId);
       appuntamenti.push({ id: "a" + (aid++), cliente: clienteId, corso: corsoId, docente: corso.docente, inizio: at(addDays(oggi, giorniDa), ora), durata: corso.durata, stato: stato || "confermato", presente: giorniDa < 0 });
     }
-    app("c4", "personal", 0, "09:00"); app("c13", "personal", 1, "10:00"); app("c9", "reformer", 1, "11:00");
-    app("c4", "personal", 3, "09:00"); app("c6", "coppia", 2, "16:00"); app("c11", "reformer", 2, "16:00", "da-confermare");
-    app("c9", "reformer", -2, "11:00"); app("c13", "personal", -1, "10:00");
+    app("c4", "personal", 0, "09:00"); app("c13", "personal", 1, "10:00"); app("c9", "coppia", 1, "11:00");
+    app("c4", "personal", 3, "09:00"); app("c6", "coppia", 2, "16:00"); app("c11", "personal", 2, "15:00", "da-confermare");
+    app("c9", "personal", -2, "11:00"); app("c13", "personal", -1, "10:00");
 
     // Movimenti di cassa del mese per la sezione Incassi.
     const movimenti = [];

@@ -133,7 +133,7 @@
   function disponibilita() {
     const docenti = A.S.staff.filter(p => isTitolare() || p.id === A.role);
     const ric = A.S.appuntamenti.filter(a => a.stato === "da-confermare" && docenti.some(d => d.id === a.docente));
-    let h = titolo("Appuntamenti 1:1", "Personal training, allenamento di coppia e Reformer: le clienti prenotano negli orari che indichi qui.");
+    let h = titolo("Appuntamenti 1:1", "Personal training e allenamento di coppia. Le clienti prenotano negli orari che indichi qui.");
     h += '<h2 class="sec">Richieste da confermare</h2>';
     h += ric.length ? '<ul class="s-list">' + ric.map(a => {
       const cl = A.cliente(a.cliente);
@@ -218,7 +218,7 @@
     A.S.clienti.forEach(c => {
       const g = A.daysUntil(c.certificato.scadenza);
       if (g <= 30) out.push({ c, cosa: "Certificato medico", data: c.certificato.scadenza, g });
-      if (c.tessera.scadenza && A.daysUntil(c.tessera.scadenza) <= 30) out.push({ c, cosa: "Tessera dell'ente", data: c.tessera.scadenza, g: A.daysUntil(c.tessera.scadenza) });
+      if (c.tessera.scadenza && A.daysUntil(c.tessera.scadenza) < 0) out.push({ c, cosa: "Tessera dell'ente", data: c.tessera.scadenza, g: A.daysUntil(c.tessera.scadenza) });
       c.entitlements.forEach(x => { const gg = A.daysUntil(x.scadenza); if (gg <= 10 && gg >= -5 && x.rimasti > 0) out.push({ c, cosa: x.nome + " (" + x.rimasti + " rimaste)", data: x.scadenza, g: gg }); });
     });
     return out.sort((a, b) => a.g - b.g);
@@ -227,6 +227,8 @@
     const list = scadenze();
     let h = titolo("Scadenze", "Certificati, tessere e carnet in scadenza nei prossimi 30 giorni o già scaduti.",
       list.length ? '<button type="button" class="btn sm dark" data-action="s-promemoria-tutte">Invia un promemoria a tutte</button>' : "");
+    const tess = A.S.clienti.filter(c => c.tessera.scadenza && A.daysUntil(c.tessera.scadenza) >= 0 && A.daysUntil(c.tessera.scadenza) <= 45);
+    if (tess.length) h += '<div class="panel"><h2 class="h3">Rinnovo annuale delle tessere</h2><p>Il ' + f.date(tess[0].tessera.scadenza) + " scadono " + tess.length + " tessere. Prima della scadenza l'app chiede a ogni cliente di confermare il rinnovo e prepara i dati da ricaricare sul portale dell'ente, come per le nuove iscritte.</p></div>";
     h += '<p class="note">I promemoria partono in automatico ' + A.S.impostazioni.avvisoScadenzeGiorni.join(" e ") + " giorni prima della scadenza, alla cliente e a te. Da qui puoi mandarne uno in più.</p>";
     if (!list.length) return h + '<p class="empty">Nessuna scadenza in arrivo.</p>';
     h += '<div class="table-wrap" tabindex="0" role="region" aria-label="Tabella scorrevole"><table class="tbl"><thead><tr><th scope="col">Cliente</th><th scope="col">Cosa scade</th><th scope="col">Data</th><th scope="col">Stato</th><th scope="col"><span class="sr">Azioni</span></th></tr></thead><tbody>' +
@@ -241,7 +243,7 @@
     const tot = mese.reduce((n, m) => n + m.importo, 0);
     const app = mese.filter(m => m.metodo === "app").reduce((n, m) => n + m.importo, 0);
     const cat = {};
-    mese.forEach(m => { const p = A.prodotto(m.prodotto); const k = p.tipo === "quota" ? "Iscrizioni" : p.categoria === "gruppo" ? "Miniclass" : p.categoria === "reformer" ? "Reformer 1:1" : "Personal e coppia"; cat[k] = (cat[k] || 0) + m.importo; });
+    mese.forEach(m => { const p = A.prodotto(m.prodotto); const k = p.tipo === "quota" ? "Iscrizioni" : p.categoria === "gruppo" ? "Matwork, Barre e Yoga" : p.categoria === "reformer" ? "Reformer" : "Personal e coppia"; cat[k] = (cat[k] || 0) + m.importo; });
     const max = Math.max(1, ...Object.values(cat));
     const meseNome = A.S.now.toLocaleDateString("it-IT", { month: "long", year: "numeric" });
     let h = titolo("Incassi", "Visibili solo alla titolare. Mese di " + meseNome + ".", '<button type="button" class="btn sm ghost" data-action="s-csv-incassi">' + I("download") + "Esporta per il commercialista</button>");
@@ -258,7 +260,7 @@
     const imp = A.S.impostazioni;
     let h = titolo("Impostazioni", "Regole dello studio, listino e permessi dello staff.");
     h += '<form class="panel" data-submit="s-salva-regole"><h2 class="h3">Disdette e lista d\'attesa</h2><div class="grid2">' +
-      num("disdettaGruppoOre", "Disdetta gratuita per le miniclass fino a (ore prima)", imp.disdettaGruppoOre) +
+      num("disdettaGruppoOre", "Disdetta gratuita per le lezioni di gruppo fino a (ore prima)", imp.disdettaGruppoOre) +
       num("disdettaIndividualeOre", "Disdetta gratuita per gli appuntamenti 1:1 fino a (ore prima)", imp.disdettaIndividualeOre) +
       num("attesaMinuti", "Tempo per confermare un posto dalla lista d'attesa (minuti)", imp.attesaMinuti) +
       num("attesaTutteSottoOre", "Sotto queste ore dalla lezione, avvisa tutta la lista insieme", imp.attesaTutteSottoOre) +
@@ -332,7 +334,7 @@
     const b = '<form class="stack" data-submit="s-crea"><label class="field"><span>Corso</span><select name="corso">' + corsi.map(c => '<option value="' + c.id + '">' + e(c.nome) + "</option>").join("") + '</select></label>' +
       '<label class="field"><span>Docente</span><select name="docente">' + docenti.map(d => '<option value="' + d.id + '">' + e(d.nome) + "</option>").join("") + "</select></label>" +
       '<div class="grid2"><label class="field"><span>Data</span><input type="date" name="data" required value="' + oggiISO + '"></label><label class="field"><span>Ora</span><input type="time" name="ora" required value="18:30" step="900"></label>' +
-      '<label class="field"><span>Durata (minuti)</span><input type="number" name="durata" min="15" step="5" value="55"></label><label class="field"><span>Posti</span><input type="number" name="posti" min="1" max="12" value="5"></label></div>' +
+      '<label class="field"><span>Durata (minuti)</span><input type="number" name="durata" min="15" step="5" value="55"></label><label class="field"><span>Posti</span><input type="number" name="posti" min="1" max="12" value="6"></label></div>' +
       '<label class="field"><span>Ripeti</span><select name="rip"><option value="0">Solo questa volta</option><option value="4">Ogni settimana per 1 mese</option><option value="12">Ogni settimana per 3 mesi</option><option value="26">Ogni settimana per 6 mesi</option></select></label>' +
       '<button type="submit" class="btn dark">Crea</button></form>';
     A.sheet({ title: "Nuova lezione", body: b, side: true });

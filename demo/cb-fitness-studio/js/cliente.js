@@ -29,7 +29,7 @@
       '<h2 class="h3">Cosa provare</h2><ol class="steps">' +
       '<li>Prenotare una lezione usando il carnet.</li>' +
       '<li>Entrare nella lista d\'attesa di una lezione completa, poi simulare la disdetta di un\'altra cliente.</li>' +
-      '<li>Chiedere un Reformer 1:1 con Laura, che conferma lei le richieste.</li>' +
+      '<li>Chiedere un personal training 1:1, che lo studio conferma prima di fissarlo.</li>' +
       '<li>Disdire una lezione e vedere quando l\'ingresso torna sul carnet.</li>' +
       '<li>Fare una nuova iscrizione, poi aprire il pannello staff come Chiara e caricare la tessera.</li></ol>' +
       '<p class="small muted">Su questo schermo l\'app è mostrata dentro una cornice da telefono. Dal cellulare occupa tutto lo schermo e si installa come un\'app dalla schermata Home.</p>' +
@@ -79,7 +79,7 @@
   function benvenuto() {
     return '<div class="welcome" style="--hero:url(' + IMG + '07/hero.jpg)">' +
       '<div class="welcome-in"><img src="' + IMG + '07/logo-white.png" alt="CB Fitness Studio, Chiara Belotti" class="welcome-logo" width="180" height="136">' +
-      '<p class="welcome-sub">Lezioni in miniclass fino a 5 persone, personal training e Reformer a Mazzano.</p>' +
+      '<p class="welcome-sub">Pilates Reformer, Matwork, Barre e Yoga in piccoli gruppi a Mazzano.</p>' +
       '<div class="welcome-actions"><button type="button" class="btn light" data-action="c-login">Entra come cliente già iscritta</button>' +
       '<button type="button" class="btn outline-light" data-action="c-nuova">Nuova iscrizione</button>' +
       '<p class="welcome-note">Nella versione definitiva qui si accede con email e password, oppure con Google o Apple.</p></div></div></div>';
@@ -99,7 +99,7 @@
   function viewCorsi() {
     const c = st();
     let h = '<div class="seg full" role="group" aria-label="Tipo di prenotazione">' +
-      '<button type="button" data-action="c-sub" data-sub="gruppo" aria-pressed="' + (c.sub === "gruppo") + '">Lezioni in miniclass</button>' +
+      '<button type="button" data-action="c-sub" data-sub="gruppo" aria-pressed="' + (c.sub === "gruppo") + '">Lezioni di gruppo</button>' +
       '<button type="button" data-action="c-sub" data-sub="app" aria-pressed="' + (c.sub === "app") + '">Appuntamenti 1:1</button></div>';
     if (c.sub === "app") return h + viewApp();
     h += dayStrip(c.day, "c-day", 0, 14);
@@ -131,7 +131,7 @@
     let demo = "";
     if (s.k === "attesa" && !off) demo = '<button type="button" class="demo-link" data-action="c-sim-disdetta" data-id="' + l.id + '">Simula: un\'altra cliente disdice</button>';
     return '<li class="card lesson' + (s.k === "prenotata" ? " mine" : "") + (off ? " offered" : "") + '"><div class="lesson-time"><strong>' + f.time(l.inizio) + "</strong><span>" + l.durata + " min</span></div>" +
-      '<div class="lesson-main"><h3>' + e(corso.nome) + '</h3><p class="muted">con ' + e(doc.nome) + "</p>" + posti + '<div class="lesson-act">' + act + "</div>" + demo + "</div></li>";
+      '<div class="lesson-main"><h3>' + e(corso.nome) + '</h3><p class="muted">' + e(corso.descr) + "</p>" + posti + '<div class="lesson-act">' + act + "</div>" + demo + "</div></li>";
   }
 
   /* ---------- appuntamenti 1:1 ---------- */
@@ -140,11 +140,11 @@
     const servizi = A.S.corsi.filter(x => x.tipo === "individuale");
     let h = '<ul class="svc">' + servizi.map(s => {
       const d = A.staffBy(s.docente);
-      return '<li><button type="button" class="svc-btn" data-action="c-servizio" data-id="' + s.id + '" aria-pressed="' + (c.servizio === s.id) + '"><strong>' + e(s.nome) + "</strong><span>con " + e(d.nome) + " · " + s.durata + " min</span></button></li>";
+      return '<li><button type="button" class="svc-btn" data-action="c-servizio" data-id="' + s.id + '" aria-pressed="' + (c.servizio === s.id) + '"><strong>' + e(s.nome) + "</strong><span>" + s.durata + " min</span></button></li>";
     }).join("") + "</ul>";
     if (!c.servizio) return h + '<p class="empty">Scegli il tipo di appuntamento per vedere gli orari liberi.</p>';
     const s = A.corso(c.servizio);
-    h += '<p class="note">' + e(s.descr) + (A.S.confermaManuale[s.docente] ? " Le richieste vengono confermate da " + e(A.staffBy(s.docente).nome) + ", di solito in giornata." : " La prenotazione è confermata subito.") + "</p>";
+    h += '<p class="note">' + e(s.descr) + (A.S.confermaManuale[s.docente] ? " Le richieste vengono confermate dallo studio, di solito in giornata." : " La prenotazione è confermata subito.") + "</p>";
     h += dayStrip(c.dayApp, "c-day-app", 0, 14);
     const g = A.addDays(A.S.oggi, c.dayApp);
     const slot = A.slot(s.id, s.docente, g);
@@ -168,7 +168,7 @@
       const corso = A.corso(x.o.corso);
       const doc = A.staffBy(x.o.docente);
       const daConf = x.k === "a" && x.o.stato === "da-confermare";
-      return '<li class="card row-card"><div><p class="when">' + f.day(x.d) + " · " + f.range(x.d, x.o.durata) + "</p><h3>" + e(corso.nome) + '</h3><p class="muted">con ' + e(doc.nome) + "</p>" + (daConf ? '<span class="pill warn">In attesa di conferma</span>' : '<span class="pill ok">Confermata</span>') + "</div>" +
+      return '<li class="card row-card"><div><p class="when">' + f.day(x.d) + " · " + f.range(x.d, x.o.durata) + "</p><h3>" + e(corso.nome) + '</h3>' + (daConf ? '<span class="pill warn">In attesa di conferma</span>' : '<span class="pill ok">Confermata</span>') + "</div>" +
         '<button type="button" class="btn sm ghost" data-action="' + (x.k === "l" ? "c-disdici" : "c-disdici-app") + '" data-id="' + x.o.id + '">Disdici</button></li>';
     }).join("") + "</ul>";
     if (attese.length) {
@@ -229,7 +229,7 @@
     const inizio = target.kind === "l" ? target.l.inizio : target.inizio;
     const doc = A.staffBy(target.kind === "l" ? target.l.docente : target.docente);
     const docs = A.docs(me, inizio);
-    let body = '<div class="summary"><p class="when">' + f.day(inizio) + " · " + f.range(inizio, corso.durata) + "</p><h3>" + e(corso.nome) + '</h3><p class="muted">con ' + e(doc.nome) + " · CB Fitness Studio, Mazzano</p></div>";
+    let body = '<div class="summary"><p class="when">' + f.day(inizio) + " · " + f.range(inizio, corso.durata) + "</p><h3>" + e(corso.nome) + '</h3><p class="muted">CB Fitness Studio, Mazzano</p></div>';
     if (!docs.ok) {
       body += '<div class="banner bad"><p>' + e(docs.problemi.join(". ")) + '. Per prenotare carica un certificato valido.</p></div><button type="button" class="btn dark full" data-action="c-certificato">Carica il certificato</button>';
       return A.sheet({ host: phone(), title: "Prenotazione", body });
@@ -243,7 +243,7 @@
     body += '<label class="opt"><input type="radio" name="pag" value="paga" ' + (!usabili.length ? "checked" : "") + '><span><strong>Paga ora ' + f.eur(singola.prezzo) + '</strong><span class="muted small">Carta, Apple Pay o Google Pay</span></span></label>';
     body += '<label class="opt"><input type="radio" name="pag" value="studio"><span><strong>Pago in studio</strong><span class="muted small">Con POS o contanti, il giorno della lezione</span></span></label></fieldset>';
     const ore = A.sogliaDisdetta(corso.tipo);
-    body += '<p class="note">Disdetta gratuita fino a ' + ore + " ore prima. Dopo, la lezione viene conteggiata." + (target.kind === "a" && A.S.confermaManuale[doc.id] ? " " + e(doc.nome) + " conferma la richiesta e ricevi una notifica." : "") + "</p>";
+    body += '<p class="note">Disdetta gratuita fino a ' + ore + " ore prima. Dopo, la lezione viene conteggiata." + (target.kind === "a" && A.S.confermaManuale[doc.id] ? " Lo studio conferma la richiesta e ricevi una notifica." : "") + "</p>";
     body += '<button type="submit" class="btn dark full">' + (target.kind === "a" && A.S.confermaManuale[doc.id] ? "Invia la richiesta" : "Conferma la prenotazione") + "</button></form>";
     A.ui.target = target;
     A.sheet({ host: phone(), title: "Prenotazione", body });
@@ -283,7 +283,7 @@
     } else {
       const a = A.prenotaApp(me.id, t.corso, t.docente, t.inizio, pag);
       A.closeSheet(true);
-      if (a.stato === "da-confermare") A.notifica(me.id, "Richiesta inviata", A.corso(t.corso).nome + " · " + f.day(t.inizio) + " alle " + f.time(t.inizio) + ". " + A.staffBy(t.docente).nome + " la conferma a breve.");
+      if (a.stato === "da-confermare") A.notifica(me.id, "Richiesta inviata", A.corso(t.corso).nome + " · " + f.day(t.inizio) + " alle " + f.time(t.inizio) + ". Lo studio la conferma a breve.");
       else A.notifica(me.id, "Appuntamento confermato", A.corso(t.corso).nome + " · " + f.day(t.inizio) + " alle " + f.time(t.inizio) + ".");
     }
     A.render();
@@ -416,7 +416,7 @@
     }
     if (r.step === 2) {
       h += '<form data-submit="c-reg-next" class="form">' +
-        '<details class="doc"><summary>Regolamento dello studio</summary><ul class="small"><li>Le lezioni si prenotano dall\'app fino a esaurimento posti.</li><li>Disdetta gratuita fino a ' + A.S.impostazioni.disdettaGruppoOre + " ore prima per le miniclass e " + A.S.impostazioni.disdettaIndividualeOre + " ore prima per gli appuntamenti individuali.</li><li>Carnet e abbonamenti sono personali e valgono fino alla data indicata.</li><li>Si accede alla sala con scarpe pulite e asciugamano.</li></ul></details>" +
+        '<details class="doc"><summary>Regolamento dello studio</summary><ul class="small"><li>Le lezioni si prenotano dall\'app fino a esaurimento posti.</li><li>Disdetta gratuita fino a ' + A.S.impostazioni.disdettaGruppoOre + " ore prima per le lezioni di gruppo e " + A.S.impostazioni.disdettaIndividualeOre + " ore prima per gli appuntamenti individuali.</li><li>Carnet e abbonamenti sono personali e valgono fino alla data indicata.</li><li>Si accede alla sala con scarpe pulite e asciugamano.</li></ul></details>" +
         '<label class="check"><input type="checkbox" name="reg" required><span>Ho letto e accetto il regolamento</span></label>' +
         '<label class="check"><input type="checkbox" name="priv" required><span>Ho letto l\'informativa sul trattamento dei dati personali</span></label>' +
         '<label class="check"><input type="checkbox" name="sanit" required><span>Acconsento al trattamento dei dati relativi alla salute (certificato medico), necessario per l\'iscrizione</span></label>' +

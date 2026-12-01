@@ -361,7 +361,7 @@
     if (pren) App.S.usi[pren.id + "|" + me.id] = { tipo: "ent", entId: me.entitlements[0].id };
     App.S.notifiche = [];
     if (pren) App.S.notifiche.push({ id: "n1", cliente: me.id, titolo: "Promemoria", testo: App.corso(pren.corso).nome + " · " + App.fmt.day(pren.inizio) + " alle " + App.fmt.time(pren.inizio) + ".", data: App.addDays(App.S.now, -1), letta: false });
-    App.S.notifiche.push({ id: "n2", cliente: me.id, titolo: "Carnet in scadenza", testo: "Il carnet Reformer 1:1 scade tra 5 giorni e ha ancora 1 lezione.", data: App.addDays(App.S.now, -2), letta: false });
+    App.S.notifiche.push({ id: "n2", cliente: me.id, titolo: "Carnet in scadenza", testo: "Il carnet Reformer scade tra 5 giorni e ha ancora 1 lezione.", data: App.addDays(App.S.now, -2), letta: false });
     App.ui = {};
   };
   App.addDays = addDays;

@@ -251,7 +251,7 @@ fieldset.inline legend { width: 100%; margin-bottom: 4px; font-size: 14px; }
 .side button:hover { background: rgba(255, 255, 255, .07); }
 .side button[aria-current="page"] { background: var(--white); color: var(--ink); font-weight: 600; }
 .side :focus-visible { outline-color: #E9B596; }
-.badge { font-style: normal; background: var(--terra); color: #fff; font-size: 12px; font-weight: 700; border-radius: 9px; min-width: 20px; height: 20px; display: inline-grid; place-items: center; padding: 0 5px; margin-left: auto; }
+.badge { font-style: normal; background: var(--terra-ink); color: #fff; font-size: 12px; font-weight: 700; border-radius: 9px; min-width: 20px; height: 20px; display: inline-grid; place-items: center; padding: 0 5px; margin-left: auto; }
 .staff-main { padding: 20px 16px 60px; min-width: 0; }
 .s-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
 .s-head h1:focus { outline: none; }
