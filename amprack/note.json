@@ -20,6 +20,13 @@
    "body": "Per allineare i sub al main lui si mette con il microfono in regia, poco più avanti.\nAccende i sub e lavora da lì.\nDa chiarire se lo fa con un solo cluster acceso o con tutti e due.\n\nNon confondere con l'allineamento dei delay, dove il microfono va subito dopo la torre del delay.\n\nConsiglio di un PA man, dicembre 2026.",
    "created": 1796230798000,
    "updated": 1796230798000
+  },
+  {
+   "id": "n4",
+   "title": "Front fill, un millisecondo in meno",
+   "body": "Se il software di taratura dice che i front fill vanno ritardati di 15 ms, mettili a 14 ms.\nQuel millisecondo in meno dà molta più presenza al centro, per le differenze interaurali di tempo e di spazio. Non è scientificamente corretto, ma la risposta risulta più precisa.\n\nConsiglio di un PA man, dicembre 2026.",
+   "created": 1796231099194,
+   "updated": 1796231099194
   }
  ]
 }
