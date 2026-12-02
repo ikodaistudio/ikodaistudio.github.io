@@ -1,0 +1,37 @@
+/* AmpRack 3D (demo): stili della scheda di simulazione. Usa le variabili dell'app. */
+.demotag{font-weight:700;color:var(--accent);letter-spacing:.04em}
+#simroot{padding-bottom:8px}
+#simroot .seg{margin:10px 0 0}
+.sim-host{position:relative;margin-top:10px;background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.sim-host canvas{display:block;width:100%;touch-action:manipulation}
+.sim-host.s3d canvas{touch-action:none}
+.sim-hint{position:absolute;left:10px;bottom:8px;font-size:11.5px;color:var(--mute);background:color-mix(in srgb,var(--panel) 80%,transparent);padding:2px 8px;border-radius:999px;pointer-events:none}
+.sim-load{padding:60px 16px;text-align:center;color:var(--mute);font-size:13.5px}
+.sim-ctl{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.sim-ctl .chips .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.legend{display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:11px;color:var(--mute);flex-wrap:wrap}
+.legend .bar{display:flex;height:10px;border-radius:3px;overflow:hidden;flex:1;min-width:160px;border:1px solid var(--line)}
+.legend .bar i{flex:1}
+.legend .sw{display:inline-flex;align-items:center;gap:4px}
+.legend .sw i{width:12px;height:10px;border-radius:2px;display:inline-block;border:1px solid var(--line)}
+.sim-read{margin-top:10px}
+.sim-read .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px}
+.sim-read .kv dt{color:var(--mute)}
+.sim-read .kv dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.sim-read .verdict{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.fr canvas{display:block;width:100%;height:150px}
+.sim-in{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.sim-in details.spkd>summary{list-style:none}
+.sim-in details.spkd>summary::-webkit-details-marker{display:none}
+.sim-in details.spkd>summary::after{content:"+";margin-left:auto;font-family:var(--f-mono);color:var(--mute);font-size:18px;line-height:1}
+.sim-in details.spkd[open]>summary::after{content:"−"}
+.sim-in details.spkd[open]>summary{margin-bottom:10px}
+.sim-in .grp{border:var(--bw) solid var(--line);border-radius:var(--r-btn);padding:10px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.sim-in .grp-h{display:flex;align-items:center;gap:8px;font-weight:700}
+.sim-in .grp-h .grow{flex:1}
+.sim-in .der{font-family:var(--f-mono);font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sim-in .presets{display:flex;gap:6px;flex-wrap:wrap}
+.sim-in .presets .btn{font-size:13px;padding:7px 10px}
+table.land{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+table.land th{text-align:left;font-family:var(--f-disp);font-size:11px;letter-spacing:.08em;color:var(--mute);font-weight:600;padding:3px 6px;text-transform:var(--case)}
+table.land td{padding:3px 6px;font-family:var(--f-mono);border-top:1px dashed var(--line)}

@@ -1,0 +1,1484 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AmpRack 3D (demo)</title>
+<meta name="description" content="Finali e casse, piano dei collegamenti e note di taratura.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#d9dde1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="sim.css">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/manrope-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/manrope-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/manrope-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/dm-mono-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/dm-mono-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Saira Stencil One';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/saira-stencil-one-latin-400-normal.woff2) format('woff2')}
+</style>
+<style>
+/* Layout: app a una colonna stile rack — schede in alto, barra tab fissa in basso. Colori "Flight case" (notte: "Carbonio"), forme e font "Morbido" */
+:root{
+  --bg:#d9dde1; --panel:#f3f5f6; --sunk:#c9ced3; --ink:#121416; --mute:#4d555d; --line:#a9b0b7;
+  --accent:#e0301e; --accent-ink:#ffffff; --ok:#1f8a4c; --warn:#a87200; --bad:#c4221b; --info:#245fa8;
+  --f-disp:"Manrope",system-ui,sans-serif;
+  --f-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"DM Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:16px; --r-btn:12px; --r-chip:999px; --bw:1px; --case:none; --shadow:0 2px 8px rgba(0,0,0,.08);
+  --btn-case:none; --btn-track:0; --btn-weight:700; --btn-pad:9px 14px; --btn-bg:var(--panel); --btn-bw:var(--bw); --btn-font:var(--f-body); --btn-size:15px;
+  color-scheme:light;
+}
+/* Modalità notte: solo i colori di "Carbonio" */
+:root[data-night]{
+  --bg:#0f0f10; --panel:#1a1a1c; --sunk:#080809; --ink:#ececee; --mute:#8e8e95; --line:#2a2a2e;
+  --accent:#ff3b30; --accent-ink:#ffffff; --ok:#30d158; --warn:#ffd60a; --bad:#ff453a; --info:#64d2ff;
+  --shadow:0 2px 8px rgba(0,0,0,.4); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;padding-inline:16px;padding-block:0 calc(84px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:760px;margin:0 auto}
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-block:18px 10px;flex-wrap:wrap}
+.brand{font-family:var(--f-disp);font-weight:700;font-size:28px;letter-spacing:.04em;text-transform:var(--case);line-height:1}
+.brand small{display:block;font-family:var(--f-body);font-weight:500;font-size:12px;letter-spacing:.02em;text-transform:none;color:var(--mute);margin-top:4px}
+.meters{display:flex;gap:6px;flex-wrap:wrap}
+.meter{font-family:var(--f-mono);font-size:12px;background:var(--panel);border:var(--bw) solid var(--line);border-radius:6px;padding:4px 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter b{font-weight:600}
+h2{font-family:var(--f-disp);font-weight:600;font-size:20px;letter-spacing:.05em;text-transform:var(--case);margin:22px 0 4px;text-wrap:balance}
+h3{font-family:var(--f-disp);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:var(--case);color:var(--mute);margin:18px 0 8px}
+p.lead{color:var(--mute);margin:0 0 12px;max-width:62ch}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--r);padding:10px 12px}
+.row .grow{flex:1;min-width:0}
+.row .nm{font-weight:600}
+.spec{font-family:var(--f-mono);font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.row.on{border-color:var(--accent)}
+.stepper{display:flex;align-items:center;border:var(--bw) solid var(--line);border-radius:var(--r-btn);overflow:hidden;flex:none}
+.stepper button{width:38px;height:38px;border:0;background:var(--sunk);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+.stepper button:active{background:var(--line)}
+.stepper output{min-width:34px;text-align:center;font-family:var(--f-mono);font-weight:600;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{border:var(--btn-bw) solid var(--line);background:var(--btn-bg);border-radius:var(--r-btn);padding:var(--btn-pad);font-family:var(--btn-font);font-size:var(--btn-size);font-weight:var(--btn-weight);text-transform:var(--btn-case);letter-spacing:var(--btn-track);cursor:pointer;box-shadow:var(--shadow)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+select,input[type=text],input[type=number]{background:var(--sunk);border:var(--bw) solid var(--line);border-radius:var(--r-btn);padding:8px 10px;min-width:0;width:100%}
+input[type=number]{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+label.f,div.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);font-weight:500;min-width:0}
+.card{box-shadow:var(--shadow);background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:460px){.grid3{grid-template-columns:1fr 1fr}}
+.seg{display:flex;border:var(--bw) solid var(--line);border-radius:var(--r-btn);overflow:hidden}
+.seg button{flex:1;border:0;background:var(--sunk);padding:8px 4px;font-family:var(--btn-font);font-size:13px;font-weight:var(--btn-weight);text-transform:var(--btn-case);letter-spacing:var(--btn-track);cursor:pointer;color:var(--mute)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips.add .btn{font-size:13.5px}
+.sum{margin:0;font-size:13.5px;color:var(--ink);background:var(--sunk);border-radius:var(--r-btn);padding:8px 10px}
+.grid3 .f .stepper{align-self:flex-start}
+.grid3 .stepper button{width:34px}
+.grid3 .stepper output{min-width:30px}
+.chip{border:var(--btn-bw) solid var(--line);background:transparent;border-radius:var(--r-chip);padding:3px 10px;font-family:var(--btn-font);font-size:12px;cursor:pointer;color:var(--mute)}
+.chip:hover{color:var(--ink)}
+.gh{display:flex;align-items:center;gap:8px}
+.gh input{font-weight:600}
+.iconbtn{border:0;background:transparent;color:var(--mute);width:38px;height:38px;border-radius:var(--r-btn);cursor:pointer;flex:none;font-size:18px}
+.iconbtn:hover{background:var(--sunk);color:var(--bad)}
+.note{font-size:12.5px;color:var(--mute)}
+.tag{display:inline-block;font-family:var(--f-disp);font-weight:600;letter-spacing:.08em;text-transform:var(--case);font-size:11px;padding:1px 6px;border-radius:4px;border:1px solid currentColor}
+.tag.warn{color:var(--warn)} .tag.info{color:var(--info)} .tag.acc{color:var(--accent)}
+.banner{border:1px dashed var(--accent);border-radius:var(--r);padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13.5px}
+/* Piano */
+.alerts{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.alert{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--r-btn);padding:8px 10px}
+.led{width:9px;height:9px;border-radius:50%;flex:none;margin-top:6px;background:var(--mute)}
+.led.ok{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent)}
+.led.warn{background:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 22%,transparent)}
+.led.bad{background:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 22%,transparent)}
+.led.info{background:var(--info)}
+.led.off{background:transparent;border:1.5px solid var(--line)}
+.amp{box-shadow:var(--shadow);background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.amp-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 12px;background:var(--sunk);border-bottom:var(--bw) solid var(--line);flex-wrap:wrap}
+.amp-h .t{font-family:var(--f-disp);font-weight:700;font-size:19px;letter-spacing:.04em;text-transform:var(--case)}
+.blk{border-bottom:var(--bw) solid var(--line)}
+.blk:last-child{border-bottom:0}
+.blk.multi{border-left:4px solid var(--accent)}
+.ch{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:9px 12px;align-items:start}
+.ch+.ch{border-top:1px dashed var(--line)}
+.chn{font-family:var(--f-mono);font-weight:600;font-size:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding-top:2px}
+.ch .sig{font-weight:600}
+.ch .sig .sec{font-family:var(--f-disp);letter-spacing:.06em;font-size:13px;color:var(--accent);margin-left:4px}
+.ch .what{font-size:13.5px}
+.ch .nums{font-family:var(--f-mono);font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;margin-top:2px}
+.ch .nums b{color:var(--ink);font-weight:600}
+.ch .cn{font-size:12px;color:var(--mute);margin-top:2px}
+.ch.free .what{color:var(--mute)}
+.unused{font-size:13.5px;color:var(--mute)}
+/* Dati */
+table.d{border-collapse:collapse;width:100%;font-size:13px}
+table.d th{text-align:left;font-family:var(--f-disp);letter-spacing:.08em;text-transform:var(--case);font-size:11px;color:var(--mute);font-weight:600;padding:4px 6px}
+table.d td{padding:3px 4px;vertical-align:middle}
+table.d input{padding:5px 6px;width:5.5em}
+.tw{overflow-x:auto}
+.spkd{background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--r);padding:10px 12px}
+.spkd summary{cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spkd summary .spec{font-weight:400}
+/* Tab bar */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:var(--bw) solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav.tabs .in{display:flex;max-width:760px;width:100%}
+nav.tabs button{flex:1;border:0;background:transparent;padding:10px 4px 12px;cursor:pointer;color:var(--mute);font-family:var(--f-disp);font-weight:600;font-size:14px;letter-spacing:.1em;text-transform:var(--case);display:flex;flex-direction:column;align-items:center;gap:4px}
+nav.tabs button .bar{width:26px;height:3px;border-radius:2px;background:transparent}
+nav.tabs button[aria-selected="true"]{color:var(--ink)}
+nav.tabs button[aria-selected="true"] .bar{background:var(--accent)}
+nav.tabs .cnt{font-family:var(--f-mono);font-size:10px;letter-spacing:0;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:var(--r-btn);font-size:13px;z-index:9}
+textarea.copy{width:100%;min-height:200px;font-family:var(--f-mono);font-size:12px;background:var(--sunk);color:var(--ink);border:var(--bw) solid var(--line);border-radius:var(--r-btn);padding:8px}
+
+/* Righe blocchi casse */
+.grow-row{box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--r);padding:10px 12px;cursor:pointer}
+.grow-row:hover{border-color:var(--accent)}
+.gtxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gt{font-family:var(--f-disp);font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:var(--case)}
+.gm{font-family:var(--f-body);font-weight:500;font-size:13px;letter-spacing:0;text-transform:none;color:var(--accent);margin-left:4px}
+.gs{font-size:13px;color:var(--mute)}
+.chev{font-size:26px;color:var(--mute);flex:none}
+/* Disegno del cluster */
+.stack{display:flex;gap:30px;align-items:flex-start;flex-wrap:wrap}
+.miniwrap{flex:none;width:64px;height:56px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stack.mini{gap:4px;flex-wrap:nowrap;flex:none;transform-origin:center}
+.scol{display:flex;flex-direction:column;gap:4px;align-items:center}
+.stack.mini .scol{gap:2px}
+.slab{font-family:var(--f-disp);font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--mute)}
+.lnk{position:relative;display:flex;flex-direction:column;gap:2px;padding:3px;border-radius:5px;border:1.5px solid transparent}
+.lnk.multi{border-color:var(--accent)}
+.stack.mini .lnk{padding:1px;gap:1px;border-width:1px;border-radius:3px}
+.lnum{position:absolute;right:100%;margin-right:7px;top:50%;transform:translateY(-50%);line-height:1;font-family:var(--f-mono);font-size:10px;color:var(--accent)}
+.bx{display:block;background:var(--ink);border-radius:2px}
+.bx.la{width:46px;height:11px}
+.bx.top{width:26px;height:30px}
+.bx.sub{width:44px;height:30px}
+.stack.mini .bx.la{width:24px;height:5px}
+.stack.mini .bx.top{width:12px;height:14px}
+.stack.mini .bx.sub{width:22px;height:14px}
+.stack.h .scol{flex-direction:row;align-items:flex-start;flex-wrap:wrap;gap:4px 8px}
+.stack.h:not(.mini) .slab{align-self:center}
+.stack.h{flex-direction:column;gap:10px}
+.stack.h .lnk{flex-direction:row}
+.stack.h .slab{width:22px}
+.stack.h .lnum{right:auto;margin-right:0;left:50%;top:100%;margin-top:5px;transform:translateX(-50%)}
+.stack.h:not(.mini) .lnk{margin-bottom:18px}
+.stack.mini.h{flex-direction:column;gap:3px}
+.stack.mini.h .scol{flex-wrap:nowrap}
+.stack.mini.h .bx.la{width:10px;height:4px}
+.stack.mini.h .bx.top{width:8px;height:10px}
+.stack.mini.h .bx.sub{width:12px;height:10px}
+.stack.mini.h .scol{gap:2px}
+.btabs{display:flex;flex-wrap:wrap;gap:2px 4px;border-bottom:var(--bw) solid var(--line)}
+.btabs button{border:0;background:transparent;flex:1;padding:8px 4px 9px;font-family:var(--f-disp);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:var(--case);color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.btabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.pk-head{display:flex;justify-content:space-between;align-items:center}
+.pick{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--sunk);border:var(--bw) solid var(--line);border-radius:var(--r-btn);padding:10px 12px;cursor:pointer}
+.pick:hover{border-color:var(--accent)}
+.pick .grow{flex:1;min-width:0;display:flex;flex-direction:column}
+.pick .nm{font-weight:600}
+.pick .plus{font-size:22px;color:var(--accent);font-weight:600;flex:none}
+.route{padding:10px 12px;border-bottom:var(--bw) solid var(--line);display:flex;flex-direction:column;gap:4px}
+.rt{display:flex;gap:8px;font-size:13.5px;flex-wrap:wrap}
+.rt span{color:var(--mute);font-family:var(--f-mono);font-size:12.5px}
+.orow{display:grid;grid-template-columns:76px 1fr;gap:10px;padding:10px 12px;border-top:var(--bw) solid var(--line)}
+.outs > .orow:first-child{border-top:0}
+.oconn{font-family:var(--f-disp);font-weight:700;font-size:17px;letter-spacing:.04em;text-transform:var(--case);line-height:1.15;color:var(--accent)}
+.orow.empty .oconn{color:var(--mute)}
+.obody{min-width:0;display:flex;flex-direction:column;gap:8px}
+.oline .sig{font-weight:600}
+.oline .what{font-size:13.5px;margin-bottom:2px}
+.pinl{display:flex;align-items:baseline;gap:8px;font-family:var(--f-mono);font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;margin-top:3px}
+.pinl b{color:var(--ink);font-weight:600}
+.pinl .secn{color:var(--accent)}
+.pinl .led{margin-top:0;align-self:center}
+.pin{color:var(--ink);font-weight:600;min-width:2.2em;white-space:nowrap;flex:none}
+.pinl.free{opacity:.7}
+.onote{font-size:12.5px;color:var(--warn)}
+.reobar{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--ink);color:var(--bg);border-radius:var(--r);padding:10px 12px;margin:8px 0;font-size:14px;font-weight:500}
+.reobar .btn:not(.primary){background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
+button.oline{all:unset;display:block;box-sizing:border-box;width:100%;cursor:pointer;border:1.5px dashed var(--line);border-radius:var(--r-btn);padding:8px 10px}
+button.oline:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.oline.sel{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+button.pinl.dest{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;cursor:pointer;font-family:var(--f-mono);font-size:12px;border:1.5px dashed var(--accent);color:var(--accent);border-radius:var(--r-btn);padding:8px 10px;margin-top:3px}
+button.pinl.dest .pin{color:var(--accent)}
+.switchrow{width:100%;text-align:left;cursor:pointer}
+.sw{flex:none;width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;transition:background .15s}
+.sw span{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--panel);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}
+.switchrow[aria-checked="true"] .sw{background:var(--accent)}
+.switchrow[aria-checked="true"] .sw span{left:21px}
+.btabs button{flex:0 0 auto;padding-inline:8px}
+.setupbtn{display:flex;flex-direction:column;align-items:flex-end;gap:1px;border:var(--bw) solid var(--line);background:var(--panel);border-radius:var(--r-btn);padding:6px 10px;cursor:pointer;max-width:150px;min-width:0;text-align:right;flex:0 1 auto}
+.setupbtn .sl{font-family:var(--f-disp);font-weight:600;font-size:11px;letter-spacing:.12em;text-transform:var(--case);color:var(--mute)}
+.setupbtn .sn{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+header.top .meters{width:100%}
+header.top{flex-wrap:wrap}
+.brand{flex:1 1 0;min-width:0}
+.brand{white-space:nowrap}
+.brand small{white-space:normal}
+.topbtns{display:flex;gap:8px;align-items:stretch;flex:0 1 auto;min-width:0}
+.nightbtn{flex:none;width:44px;display:flex;align-items:center;justify-content:center;border:var(--bw) solid var(--line);background:var(--panel);color:var(--ink);border-radius:var(--r-btn);cursor:pointer;box-shadow:var(--shadow)}
+.nightbtn svg{width:20px;height:20px}
+.nightbtn[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+.ampcard{flex-direction:column;align-items:stretch;gap:8px}
+.arow{display:flex;align-items:center;gap:12px}
+.anames{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.anames .fl{font-size:11px;margin-right:2px}
+.aname{flex:1 1 140px;padding:6px 8px;font-size:13.5px}
+.mdl{font-family:var(--f-body);font-weight:500;font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--mute);margin-left:6px}
+.route1{padding:8px 12px;border-bottom:var(--bw) solid var(--line);font-size:13px;color:var(--mute)}
+.route1 b{color:var(--ink);font-weight:600}
+.orow.compact{all:unset;box-sizing:border-box;display:grid;grid-template-columns:76px 1fr auto auto;gap:10px;align-items:center;width:100%;padding:11px 12px;border-top:var(--bw) solid var(--line);cursor:pointer}
+.outs > :first-child{border-top:0}
+.orow.compact:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.orow.compact .oconn{font-size:16px}
+.osum{font-size:14px;min-width:0}
+.osum b{font-weight:600}
+.orow.compact .led{margin:0}
+.orow.compact .chev{font-size:20px}
+.orow.tappable{cursor:pointer}
+.otog{background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;display:block;align-self:start}
+.chev.up{display:inline-block;transform:rotate(90deg);font-size:16px;color:var(--mute)}
+.surow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--r);padding:10px 12px}
+.surow.on{border-color:var(--accent)}
+.surow .grow{flex:1 1 100%;min-width:0}
+.surow .nm{overflow-wrap:anywhere}
+.toast{display:flex;align-items:center;gap:14px}
+.toast button{all:unset;cursor:pointer;font-weight:700;color:var(--accent);text-transform:var(--case);letter-spacing:.06em;font-size:13px;padding:4px 2px}
+.toast.undo{padding:10px 14px}
+@keyframes toastIn{from{opacity:0}to{opacity:1}}
+.toast{animation:toastIn .2s ease-out;transition:opacity .3s ease}
+.toast.out{opacity:0}
+
+.logo{display:inline-block;line-height:1;white-space:nowrap}
+.la{color:var(--accent)}
+.logo{font-family:"Saira Stencil One",sans-serif;font-size:31px;letter-spacing:.02em;text-transform:uppercase}
+@media (prefers-reduced-motion: reduce){.toast{animation:none;transition:none}}
+.more{font-family:var(--f-mono);font-size:12px;color:var(--mute);align-self:center}
+.prev{background:var(--sunk);border-radius:var(--r);padding:14px 14px 14px 26px;overflow-x:auto}
+/* Editor */
+body.locked{overflow:hidden}
+#sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.sh-in{max-width:640px;margin:0 auto;padding-inline:16px;padding-block:0 32px}
+.sh-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);padding-block:12px;border-bottom:var(--bw) solid var(--line)}
+.sh-title{font-family:var(--f-disp);font-weight:700;font-size:18px;letter-spacing:.06em;text-transform:var(--case)}
+.sh-body{display:flex;flex-direction:column;gap:20px;padding-top:16px}
+.fld{display:flex;flex-direction:column;gap:8px}
+.fld.dim .seg{opacity:.5}
+.fl{font-family:var(--f-disp);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:var(--case);color:var(--mute)}
+.chip.big{font-size:14px;padding:7px 13px;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.steps{display:flex;gap:16px;flex-wrap:wrap}
+.stp{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500}
+@media (prefers-reduced-motion: no-preference){ .btn,.chip,.stepper button{transition:background .12s} }
+/* Note */
+.nbar{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
+.nbar input{flex:1;background:var(--sunk);border:var(--bw) solid var(--line);border-radius:var(--r-btn);padding:9px 12px;min-width:0}
+.nbar .btn{white-space:nowrap;flex:none}
+.nstat{margin:8px 0 12px}
+.linkbtn{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-size:inherit}
+.ncard{box-shadow:var(--shadow);background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.nhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.nt{margin:0;font-family:var(--f-disp);font-size:17px;font-weight:700;letter-spacing:.01em;text-transform:none;color:var(--ink);line-height:1.25}
+.nb{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.5}
+#nsheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#nsheet textarea{background:var(--sunk);border:var(--bw) solid var(--line);border-radius:var(--r-btn);padding:10px 12px;min-height:45vh;resize:vertical;font:inherit;font-size:15px;line-height:1.5;color:var(--ink);width:100%}
+#nsheet input[type=password]{background:var(--sunk);border:var(--bw) solid var(--line);border-radius:var(--r-btn);padding:8px 10px;width:100%;font-family:var(--f-mono)}
+#nsheet a{color:var(--ink)}
+.nsteps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="logo"><span class="la">Amp</span><span class="lb">Rack</span></span><small>Finali + casse → piano dei collegamenti · <b class="demotag">demo 3D</b></small></div>
+    <div class="topbtns"><button type="button" class="nightbtn" id="nightbtn" aria-pressed="false" aria-label="Modalità notte" title="Modalità notte"></button><button type="button" class="setupbtn" id="setupbtn" data-act="setups"></button></div>
+    <div class="meters" id="meters"></div>
+  </header>
+  <main id="view"></main>
+  <section id="simroot" hidden></section>
+</div>
+<nav class="tabs" role="tablist"><div class="in">
+  <button role="tab" data-tab="amps"><span class="bar"></span>Finali<span class="cnt" id="c-amps"></span></button>
+  <button role="tab" data-tab="spk"><span class="bar"></span>Casse<span class="cnt" id="c-spk"></span></button>
+  <button role="tab" data-tab="plan"><span class="bar"></span>Piano<span class="cnt" id="c-plan"></span></button>
+  <button role="tab" data-tab="note"><span class="bar"></span>Note<span class="cnt" id="c-note"></span></button>
+  <button role="tab" data-tab="sim"><span class="bar"></span>3D<span class="cnt" id="c-sim">sim</span></button>
+</div></nav>
+
+<div id="sheet" hidden></div>
+<script src="sim.js"></script>
+<script>
+/* ===== DATI DI FABBRICA ===== */
+const DEFAULT_AMPS = [
+  { id:'gta8',  brand:'Outline',    name:'GTA Otto',    ch:8, p:{2:5200,4:3000,8:1600}, dsp:true,  presets:'Outline',    conn:'pair',     idle:150, eff:0.8, note:'NL4 OUT1..4: ogni NL4 porta 2 canali (dispari 1±, pari 2±). Bridge 6000 W @ 8 Ω.' },
+  { id:'ttm8k4',brand:'Outline',    name:'TTM8K4+D',    ch:4, p:{2:2000,4:2000,8:1400}, dsp:true,  presets:'Outline',    conn:'ttm',      idle:120, eff:0.75, note:'NL4 CH1 porta CH1 (1±) + CH2 (2±); NL4 CH3 porta CH3 + CH4. Bridge 4000 W.' },
+  { id:'t5',    brand:'Outline',    name:'T Five DSP',  ch:2, p:{2:2800,4:2600,8:1400}, dsp:true,  presets:null,         conn:'single',   idle:80,  eff:0.8, note:'Un NL4 per canale (1± e 2± in parallelo). DSP su scheda opzionale, senza preset Outline.' },
+  { id:'t25',   brand:'Outline',    name:'T2.5',        ch:2, p:{2:1400,4:850,8:450},   dsp:false, presets:null,         conn:'single',   idle:85,  eff:0.8, note:'Analogico, nessun DSP. Un NL4 per canale (1± e 2± in parallelo).' },
+  { id:'t45',   brand:'Outline',    name:'T4.5',        ch:2, p:{2:2250,4:1300,8:700},  dsp:false, presets:null,         conn:'single',   idle:150, eff:0.8, note:'Analogico, nessun DSP. Un NL4 per canale (1± e 2± in parallelo).' },
+  { id:'t65',   brand:'Outline',    name:'T6.5',        ch:2, p:{2:3000,4:1700,8:950},  dsp:false, presets:null,         conn:'single',   idle:220, eff:0.8, note:'Analogico, nessun DSP. Un NL4 per canale (1± e 2± in parallelo).' },
+  { id:'a1504', brand:'Audiofocus', name:'A 1504 SCiO', ch:4, p:{2:1500,4:1500,8:1500,16:1000}, dsp:true, presets:'Audiofocus', conn:'single', idle:60, eff:0.8, note:'Uscite già cablate su Speakon, un canale per connettore.' },
+  { id:'a704',  brand:'Audiofocus', name:'A 704 SCiO',  ch:4, p:{2:700,4:700,8:500,16:250},     dsp:true, presets:'Audiofocus', conn:'single', idle:40, eff:0.8, note:'Uscite già cablate su Speakon, un canale per connettore.' },
+  { id:'ep2000',brand:'Behringer',  name:'EP2000',      ch:2, p:{2:650,4:500,8:350},   dsp:false, presets:null,         conn:'ep',       idle:60,  eff:0.5, note:'Classe AB, nessun DSP. Speakon superiore: CH1 (1±) + CH2 (2±); inferiore: solo CH2.' },
+  // L-Acoustics: due NL4 (OUT1 1± / OUT2 2±, OUT3 1± / OUT4 2±) + CA-COM con i 4 canali
+  { id:'la4x',  brand:'L-Acoustics', name:'LA4X',  ch:4, p:{4:1000,8:1000}, dsp:true, presets:'L-Acoustics', closed:true, conn:'pair', pairNames:['NL4 1-2','NL4 3-4'], quadName:'NL4 1-2 + 3-4', quadNote:'Adattatore 2× NL4 → PA-COM verso la K2.', idle:60, eff:0.73 },
+  { id:'la8',   brand:'L-Acoustics', name:'LA8',   ch:4, p:{2.67:1800,4:1800,8:1100}, dsp:true, presets:'L-Acoustics', closed:true, conn:'pair', pairNames:['NL4 1-2','NL4 3-4'], quadName:'CA-COM', idle:60, eff:0.62 },
+  { id:'la12x', brand:'L-Acoustics', name:'LA12X', ch:4, p:{2.67:3300,4:2600,8:1400}, dsp:true, presets:'L-Acoustics', closed:true, conn:'pair', pairNames:['NL4 1-2','NL4 3-4'], quadName:'CA-COM', idle:160, eff:0.77 },
+  // d&b: un NL4 per canale (A-D); in 2-Way Active lo stesso NL4 porta A su 1± e B su 2±
+  { id:'d80',   brand:'d&b', name:'D80', ch:4, p:{4:4000,8:2000}, dsp:true, presets:'d&b', closed:true, conn:'dnb', idle:180, eff:0.8 },
+  { id:'d20',   brand:'d&b', name:'D20', ch:4, p:{4:1600,8:800},  dsp:true, presets:'d&b', closed:true, conn:'dnb', idle:48,  eff:0.8 },
+  { id:'10d',   brand:'d&b', name:'10D', ch:4, p:{4:700,8:350},   dsp:true, presets:'d&b', closed:true, conn:'dnbe', idle:30, eff:0.8 },
+  { id:'30d',   brand:'d&b', name:'30D', ch:4, p:{4:1600,8:800},  dsp:true, presets:'d&b', closed:true, conn:'dnbe', idle:48, eff:0.8 },
+];
+
+const S = (n,z,aes,zmin)=>({n,z,aes,zmin:zmin||null});
+const DEFAULT_SPK = [
+  // Outline
+  { id:'butterfly', brand:'Outline', name:'BUTTERFLY', kind:'Line array', maxPerCh:2, pins:'NL4: 1± LF/MF, 2± HF',
+    modes:[{id:'bi',label:'Bi-amp',secs:[S('LF/MF',4,800,3.5),S('HF',8,120,8.3)]}] },
+  { id:'superfly', brand:'Outline', name:'SUPERFLY', kind:'Line array', maxPerCh:4, pins:'LKI8: A/B LOW1, C/D LOW2, E/F MID, G/H HIGH',
+    modes:[{id:'quad',label:'4 vie',secs:[S('LOW1',16,450,14.4),S('LOW2',16,450,14.4),S('MID',16,400,12.6),S('HIGH',16,120,15.9)]}] },
+  { id:'mantasold', brand:'Outline', name:'MANTAS', kind:'Line array', maxPerCh:3, pins:'NL4: 1± LF/MF, 2± HF',
+    modes:[{id:'bi',label:'Bi-amp',secs:[S('LF/MF',8,400,6.4),S('HF',8,110,8.4)]}] },
+  { id:'mantas', brand:'Outline', name:'MANTAS 28', kind:'Line array', maxPerCh:4, pins:'NL4: 1± MF, 2± HF',
+    modes:[{id:'bi',label:'Bi-amp',secs:[S('MF',8,400,6.4),S('HF',8,110,8.4)]}] },
+  { id:'eidos', brand:'Outline', name:'EIDOS 265 LA', kind:'Line array', maxPerCh:4, pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passiva',secs:[S('FR',8,500,6.1)]}] },
+  { id:'c12', brand:'Outline', name:'GTO C-12', kind:'Line array', maxPerCh:3, pins:'LKI8: A/B LF1, C/D LF2, E/F MF, G/H HF',
+    modes:[{id:'quad',label:'4 canali',secs:[S('LF1',8,400,6),S('LF2',8,400,6),S('MF',8,600,6.6),S('HF',16,250,16.6)]}] },
+  { id:'vegas', brand:'Outline', name:'VEGAS 12CX', kind:'Top coassiale', pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passiva',secs:[S('FR',8,450,6.5)]}] },
+  { id:'p12', brand:'Outline', name:'P12', kind:'Top coassiale', strict:true, onlyAmps:{gta8:4,ttm8k4:2}, pins:'NL4: passiva 1±; bi-amp 1± LF, 2± HF',
+    modes:[{id:'pas',label:'Passiva',secs:[S('FR',8,null)]},{id:'bi',label:'Bi-amp',secs:[S('LF',8,null),S('HF',16,null)]}] },
+  { id:'gtosub', brand:'Outline', name:'GTO-SUB', cat:'sub', kind:'Sub 2×18"', maxPerCh:2, pins:'NL4: 1± woofer 1, 2± woofer 2 · a 1 canale: cavo con 1± e 2± in parallelo',
+    modes:[{id:'2ch',label:'2 canali (W1 / W2)',secs:[S('W1',8,1200,6.2),S('W2',8,1200,6.2)]},{id:'1ch',label:'1 canale (W1+W2 in parallelo, 4 Ω)',secs:[S('W1+W2',4,2400,3.1)]}] },
+  { id:'dbs', brand:'Outline', name:'DBS 18-2', cat:'sub', kind:'Sub 2×18"', maxPerCh:2, pins:'NL4: 1± woofer 1, 2± woofer 2 · a 1 canale: cavo con 1± e 2± in parallelo',
+    modes:[{id:'2ch',label:'2 canali (W1 / W2)',secs:[S('W1',8,1200,6.2),S('W2',8,1200,6.2)]},{id:'1ch',label:'1 canale (W1+W2 in parallelo, 4 Ω)',secs:[S('W1+W2',4,2400,3.1)]}] },
+  { id:'flysub', brand:'Outline', name:'FLYSUB 15', cat:'sub', kind:'Sub 15"', maxPerCh:2, pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passivo',secs:[S('SUB',8,500,6.5)]}] },
+  // Audiofocus
+  { id:'cx6', brand:'Audiofocus', name:'CYRIS CX6', kind:'Top coassiale', pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passiva',secs:[S('FR',8,165)]}] },
+  { id:'c6', brand:'Audiofocus', name:'CARYS C6', kind:'Colonna', pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passiva',secs:[S('FR',8,1200)]}] },
+  { id:'c15ls', brand:'Audiofocus', name:'CARYS C15LS', cat:'sub', kind:'Sub 15"', pins:'NL4 + link per la colonna',
+    modes:[{id:'pas',label:'Passivo',secs:[S('SUB',8,900)]}] },
+  { id:'isolde', brand:'Audiofocus', name:'ISOLDE AP108x', kind:'Top / monitor', pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passiva',secs:[S('FR',8,400)]}] },
+  // Proel
+  { id:'edge25', brand:'Proel', name:'EDGE25PB', kind:'Top compatto', pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passiva',secs:[S('FR',16,100)]}] },
+  { id:'edge12', brand:'Proel', name:'EDGE12CXP', kind:'Top coassiale', pins:'NL4: passiva 1±; bi-amp 1± LF, 2± HF',
+    modes:[{id:'pas',label:'Passiva',secs:[S('FR',8,450)]},{id:'bi',label:'Bi-amp',secs:[S('LF',8,450),S('HF',8,75)]}] },
+  // L-Acoustics (casse per canale da "Amplification reference" L-Acoustics)
+  { id:'k2', brand:'L-Acoustics', name:'K2', kind:'Line array', onlyAmps:{la12x:3,la8:3,la4x:1}, pins:'PA-COM: A/B LF, C/D LF, E/F MF, G/H HF',
+    modes:[{id:'act',label:'4 canali',secs:[S('LF1',8,null),S('LF2',8,null),S('MF',8,null),S('HF',16,null)]}] },
+  { id:'k3', brand:'L-Acoustics', name:'K3', kind:'Line array', onlyAmps:{la12x:3,la4x:1}, pins:'NL4: 1± LF, 2± HF',
+    modes:[{id:'act',label:'2 canali',secs:[S('LF',8,null),S('HF',8,null)]}] },
+  { id:'kara2', brand:'L-Acoustics', name:'KARA II', kind:'Line array', onlyAmps:{la12x:3,la4x:2}, pins:'NL4: 1± LF, 2± HF',
+    modes:[{id:'act',label:'2 canali',secs:[S('LF',8,null),S('HF',8,null)]}] },
+  { id:'syva', brand:'L-Acoustics', name:'SYVA', kind:'Colonna', onlyAmps:{la12x:3,la8:2,la4x:1}, pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passiva',secs:[S('FR',8,null)]}] },
+  { id:'syvalow', brand:'L-Acoustics', name:'SYVA LOW', cat:'sub', kind:'Sub 2×12"', onlyAmps:{la12x:2,la8:1,la4x:1}, pins:'NL4: 1± sub (2± per la SYVA sopra)',
+    modes:[{id:'pas',label:'Passivo',secs:[S('SUB',8,null)]}] },
+  { id:'ks28', brand:'L-Acoustics', name:'KS28', cat:'sub', kind:'Sub 2×18"', onlyAmps:{la12x:1}, pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passivo',secs:[S('SUB',4,null)]}] },
+  { id:'sb18', brand:'L-Acoustics', name:'SB18', cat:'sub', kind:'Sub 18"', onlyAmps:{la12x:3,la8:2,la4x:1}, pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passivo',secs:[S('SUB',8,null)]}] },
+  { id:'x8', brand:'L-Acoustics', name:'X8', kind:'Top coassiale', onlyAmps:{la12x:3,la4x:2}, pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passiva',secs:[S('FR',8,null)]}] },
+  { id:'x12', brand:'L-Acoustics', name:'X12', kind:'Top coassiale', onlyAmps:{la12x:3,la8:2,la4x:1}, pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passiva',secs:[S('FR',8,null)]}] },
+  { id:'x15', brand:'L-Acoustics', name:'X15 HiQ', kind:'Top coassiale', onlyAmps:{la12x:3,la8:2,la4x:1}, pins:'NL4: 1± LF, 2± HF',
+    modes:[{id:'act',label:'2 canali',secs:[S('LF',8,null),S('HF',8,null)]}] },
+  // d&b (casse per canale dai manuali d&b: carico minimo 4 Ω)
+  { id:'v8', brand:'d&b', name:'V8', kind:'Line array', onlyAmps:{d80:2,d20:2,'30d':2}, pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passiva',secs:[S('FR',8,null)]}] },
+  { id:'v12', brand:'d&b', name:'V12', kind:'Line array', onlyAmps:{d80:2,d20:2,'30d':2}, pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passiva',secs:[S('FR',8,null)]}] },
+  { id:'y8', brand:'d&b', name:'Y8', kind:'Line array', onlyAmps:{d80:2,d20:2,'10d':2,'30d':2}, pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passiva',secs:[S('FR',8,null)]}] },
+  { id:'y12', brand:'d&b', name:'Y12', kind:'Line array', onlyAmps:{d80:2,d20:2,'10d':2,'30d':2}, pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passiva',secs:[S('FR',8,null)]}] },
+  { id:'t10', brand:'d&b', name:'T10', kind:'Line array', onlyAmps:{d80:4,d20:4,'10d':4,'30d':4}, pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passiva',secs:[S('FR',16,null)]}] },
+  { id:'vsub', brand:'d&b', name:'V-SUB', cat:'sub', kind:'Sub cardioide', onlyAmps:{d80:2,d20:2}, pins:'NL4: 2± (1± per V8/V12 in Mix TOP/SUB)',
+    modes:[{id:'pas',label:'Passivo',secs:[S('SUB',8,null)]}] },
+  { id:'ysub', brand:'d&b', name:'Y-SUB', cat:'sub', kind:'Sub', onlyAmps:{d80:2,d20:2,'10d':2,'30d':2}, pins:'NL4: 2± (1± per Y8/Y12 in Mix TOP/SUB)',
+    modes:[{id:'pas',label:'Passivo',secs:[S('SUB',8,null)]}] },
+  { id:'jsub', brand:'d&b', name:'J-SUB', cat:'sub', kind:'Sub cardioide', onlyAmps:{d80:1,'30d':1}, pins:'NL4: 1± front, 2± rear',
+    modes:[{id:'act',label:'2 canali (front / rear)',secs:[S('FRONT',4,null),S('REAR',8,null)]}] },
+  { id:'e8', brand:'d&b', name:'E8', kind:'Top', onlyAmps:{d80:3,d20:3,'10d':3,'30d':3}, pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passiva',secs:[S('FR',12,null)]}] },
+  { id:'e12', brand:'d&b', name:'E12', kind:'Top', onlyAmps:{d80:2,d20:2,'10d':2,'30d':2}, pins:'NL4: 1±',
+    modes:[{id:'pas',label:'Passiva',secs:[S('FR',8,null)]}] },
+];
+
+/* ===== RACK GTA OTTO (pannelli come da documento "RACK X8") =====
+   Ogni GTA Otto in rack ha due LK8 (CH 1-4, CH 5-8). Alcuni hanno anche, sui CH indicati in "panel",
+   gli Speakon del pannello: BIAMP (coppie 1-2, 3-4, 5-6, 7-8) e MONO (un canale su 1± // 2±). */
+const RACK_TYPES={
+  r1:{n:1, label:'Rack 1× GTA Otto', panel:[[0,1,2,3,4,5,6,7]]},
+  r2:{n:2, label:'Rack 2× GTA Otto', panel:[[],[4,5,6,7]]},
+  r3:{n:3, label:'Rack 3× GTA Otto', panel:[[],[4,5,6,7],[4,5,6,7]]},
+};
+const hasPanel=(inst,i)=>!!(inst.panel && inst.panel.includes(i));
+
+/* ===== CALCOLI ===== */
+// Potenza per canale a un carico qualsiasi: interpolazione logaritmica tra i punti dichiarati
+function ampPower(amp, z){
+  const pts = Object.keys(amp.p).map(Number).filter(k=>amp.p[k]>0).sort((a,b)=>a-b);
+  if(!pts.length) return 0;
+  if(z < pts[0]-0.02) return 0;
+  if(z < pts[0]) return amp.p[pts[0]];
+  const hi = pts[pts.length-1];
+  if(z >= hi) return amp.p[hi]*hi/z;
+  for(let i=0;i<pts.length-1;i++){
+    const a=pts[i], b=pts[i+1];
+    if(z>=a && z<=b){
+      const t=(Math.log(z)-Math.log(a))/(Math.log(b)-Math.log(a));
+      return Math.exp(Math.log(amp.p[a])+t*(Math.log(amp.p[b])-Math.log(amp.p[a])));
+    }
+  }
+  return 0;
+}
+function ampMinZ(amp){ return Math.min(...Object.keys(amp.p).map(Number).filter(k=>amp.p[k]>0)); }
+
+function capFor(amp, spk, set){
+  let c = set.maxPerCh;
+  if(spk.onlyAmps){
+    if(spk.onlyAmps[amp.id]) return Math.min(c,spk.onlyAmps[amp.id]);
+    // incrociato: solo se l'utente lo permette e solo su finali di altre marche
+    if(set.cross && !spk.strict && amp.brand!==spk.brand) return c;
+    return 0;
+  }
+  if(amp.closed && !set.cross) return 0;
+  if(spk.maxPerCh) c=Math.min(c,spk.maxPerCh);
+  return c;
+}
+function fits(amp, secs, n, set){
+  const minZ=Math.max(ampMinZ(amp), set.minZ);
+  return secs.every(s=> s.z/n >= minZ-0.02 && (s.aes==null || ampPower(amp,s.z/n)/n >= set.ratio*s.aes-1e-6));
+}
+function maxBoxes(amp, spk, secs, set){
+  const cap=capFor(amp,spk,set); let best=0;
+  for(let n=1;n<=cap;n++){ if(fits(amp,secs,n,set)) best=n; else break; }
+  return best;
+}
+function zOk(amp,secs,n,set){ const minZ=Math.max(ampMinZ(amp),set.minZ); return secs.every(s=>s.z/n>=minZ-0.02); }
+
+function findBlock(inst, S){
+  const ch=inst.amp.ch; if(S>ch) return -1;
+  const step = S>1 ? S : 1;
+  const free=[];
+  for(let st=0; st+S<=ch; st+=step){
+    let ok=true; for(let k=0;k<S;k++) if(inst.chans[st+k]) {ok=false;break;}
+    if(ok) free.push(st);
+  }
+  if(!free.length) return -1;
+  if(inst.rack){
+    // bi-amp: prima le coppie con Speakon BIAMP sul pannello; 4 vie: prima i blocchi LK8 senza Speakon
+    if(S===2){ const p=free.find(st=>hasPanel(inst,st)); if(p!=null) return p; }
+    if(S===4){ const p=free.find(st=>!hasPanel(inst,st)); if(p!=null) return p; }
+  }
+  return free[0];
+}
+// per i canali singoli preferisci un canale il cui "compagno" sull'NL4 è già usato dallo stesso segnale
+// Finali con uscite LK8 (4 canali per connettore): con un breakout LK8 → 4× NL4 ogni canale ha il suo Speakon
+const LK8_AMPS=['gta8','ttm8k4','a1504','a704'];
+function hasLK8(amp,set){ return !!(set && set.lk8) && LK8_AMPS.includes(amp.id); }
+function findSingle(inst, sigKey, set, sig, remaining){
+  const ch=inst.amp.ch;
+  if(inst.rack){
+    // una via: 1) stesso LK8 di altre linee dello stesso gruppo  2) tante linee: un LK8 libero intero (breakout 4× NL4)
+    // 3) Speakon MONO del pannello  4) LK8 libero  5) qualsiasi canale libero
+    const free=i=>!inst.chans[i];
+    const blk=i=>[0,1,2,3].map(k=>inst.chans[4*Math.floor(i/4)+k]);
+    for(let i=0;i<ch;i++) if(free(i) && blk(i).some(c=>c&&sig&&c.group===sig.group)) return i;
+    const emptyBlock=()=>{ for(let b=0;b<ch;b+=4) if(blk(b).every(c=>!c)) return b; return -1; };
+    if(remaining>=3){ const b=emptyBlock(); if(b>=0) return b; }
+    for(let i=0;i<ch;i++) if(free(i) && hasPanel(inst,i)) return i;
+    const b=emptyBlock(); if(b>=0) return b;
+    for(let i=0;i<ch;i++) if(free(i)) return i;
+    return -1;
+  }
+  if(inst.amp.conn==='pair' && !hasLK8(inst.amp,set)){
+    // una linea = un NL4: usa un'uscita libera (pin 1±); il 2± solo se non resta altro
+    for(let i=0;i<ch;i+=2) if(!inst.chans[i] && !inst.chans[i+1]) return i;
+  }
+  for(let i=0;i<ch;i++) if(!inst.chans[i]) return i;
+  return -1;
+}
+
+function sigNames(name,n){
+  if(n===1) return [name];
+  if(n===2) return [name+' L',name+' R'];
+  return Array.from({length:n},(_,i)=>name+' '+(i+1));
+}
+function expandSignals(groups, spkById){
+  const sigs=[];
+  groups.forEach(g=>{
+    const spk=spkById[g.spk]; if(!spk||g.perSig<1||g.sigs<1) return;
+    const mode=spk.modes.find(m=>m.id===g.mode)||spk.modes[0];
+    sigNames(g.name||spk.name,g.sigs).forEach((nm,i)=>sigs.push({group:g, spk, mode, key:g.id+'#'+i, name:nm, qty:g.perSig, link:g.link||0}));
+  });
+  return sigs;
+}
+
+function plan(ampInv, groups, db, set, racks){
+  // prima l'ordine richiesto (PA, Downfill, Frontfill, Sub, Monitor); se qualcosa resta fuori
+  // riprova mettendo prima le casse multi-via, che hanno bisogno di blocchi di canali contigui
+  const a=allocate(ampInv, groups, db, set, racks, false);
+  if(!a.unassigned.length) return a;
+  const b=allocate(ampInv, groups, db, set, racks, true);
+  const left=r=>r.unassigned.reduce((t,u)=>t+u.qty,0);
+  return left(b)<left(a) ? b : a;
+}
+function allocate(ampInv, groups, db, set, racks, multiFirst){
+  const spkById=Object.fromEntries(db.spk.map(s=>[s.id,s]));
+  const insts=buildInsts(ampInv, db, racks);
+  const sigs=expandSignals(groups, spkById);
+  sigs.forEach(s=>{ s.S=s.mode.secs.length; s.demand=s.mode.secs.reduce((t,x)=>t+(x.aes||500),0)*s.qty; });
+  // ordine dei cablaggi: PA (Main), Downfill, Frontfill, Sub, Monitor; le altre posizioni tra Frontfill e Sub
+  const POS_ORDER={Main:0,Downfill:1,Frontfill:2,Outfill:3,Delay:4,Sidefill:5,Altro:6,Sub:7,Monitor:8};
+  const po=s=>{ const p=s.group.pos; return p in POS_ORDER ? POS_ORDER[p] : 6; };
+  sigs.forEach((s,i)=>s.idx=i);
+  sigs.sort((a,b)=> multiFirst ? (b.S-a.S || po(a)-po(b) || a.idx-b.idx) : (po(a)-po(b) || b.S-a.S || a.idx-b.idx));
+  const unassigned=[]; let chunkId=0;
+  function pick(sig,remaining,need){
+    let best=null;
+    for(const inst of insts){
+      const estLines = sig.link ? Math.ceil(remaining/sig.link) : Math.ceil(remaining/Math.max(1,capFor(inst.amp,sig.spk,set)));
+      const st = sig.S>1 ? findBlock(inst,sig.S) : findSingle(inst,sig.key,set,sig,estLines);
+      if(st<0) continue;
+      const amp=inst.amp, secs=sig.mode.secs;
+      if(capFor(amp,sig.spk,set)===0) continue;
+      let n=maxBoxes(amp,sig.spk,secs,set), under=false;
+      if(n===0){ if(!zOk(amp,secs,1,set)||secs.some(x=>x.aes==null)) continue; n=1; under=true; }
+      if(need && n<need) continue;
+      const take=need||Math.min(n,remaining);
+      const ratio=Math.min(...secs.map(x=>x.aes? ampPower(amp,x.z/take)/take/x.aes : 2));
+      let sc=take*8;
+      if(sig.spk.brand===amp.presets) sc+=20;
+      if(sig.S>1) sc+= amp.dsp?25:-40; else if(amp.dsp) sc+=6;
+      if(under) sc-=100;
+      if(ratio>3 && !amp.dsp) sc-=25;
+      if(ratio>4) sc-=10;
+      if(inst.chans.some(c=>c&&c.group===sig.group)) sc+=6;
+      if(inst.chans.some(c=>c)) sc+=3;
+      if(sig.S===1 && amp.conn==='pair' && !inst.rack && !hasLK8(amp,set) && inst.chans[st%2?st-1:st+1]) sc-=30;
+      if(inst.rack){
+        if(sig.S===2 && !hasPanel(inst,st)) sc-=15;
+        if(sig.S===4 && hasPanel(inst,st)) sc-=6;
+        if(sig.S===1){ const b=[0,1,2,3].map(k=>inst.chans[4*Math.floor(st/4)+k]);
+          if(b.some(c=>c&&c.group===sig.group)) sc+=4;
+          else if(estLines>=3 && b.every(c=>!c)) sc+=4;
+          else if(!hasPanel(inst,st) && b.some(c=>c)) sc-=5;
+          else if(!hasPanel(inst,st) && estLines<3) sc-=4; }
+      }
+      sc-=inst.ord*0.01;
+      if(!best||sc>best.sc) best={inst,st,n,sc,under};
+    }
+    return best;
+  }
+  for(const sig of sigs){
+    let remaining=sig.qty;
+    while(remaining>0){
+      const need = sig.link ? Math.min(sig.link, remaining) : 0;
+      let best=pick(sig,remaining,need);
+      if(!best && need){ best=pick(sig,remaining,0); if(best){ sig.linkBroken=true; sig.linkMax=best.n; } }
+      if(!best){ unassigned.push({sig, qty:remaining}); break; }
+      let size;
+      if(need && !sig.linkBroken) size=need;
+      else { const chunks=Math.ceil(remaining/best.n); size=Math.ceil(remaining/chunks); }
+      const id=chunkId++;
+      sig.mode.secs.forEach((sec,k)=>{
+        best.inst.chans[best.st+k]={sigKey:sig.key, sigName:sig.name, group:sig.group, spk:sig.spk, mode:sig.mode, sec, secIdx:k, n:size, chunk:id, S:sig.S, under:best.under};
+      });
+      remaining-=size;
+    }
+  }
+  finalize(insts,set);
+  return {insts, unassigned, sigs};
+}
+function finalize(insts,set){
+  insts.forEach(inst=>{
+    let out=0; inst.used=0;
+    inst.chans.forEach(c=>{ if(!c) return; inst.used++;
+      c.zLoad=c.sec.z/c.n; c.zMinLoad=c.sec.zmin? c.sec.zmin/c.n : null;
+      c.pCh=ampPower(inst.amp,c.zLoad); c.pBox=c.pCh/c.n; c.ratio=c.sec.aes? c.pBox/c.sec.aes : null;
+      out+=c.pCh/8; });
+    inst.drawW = inst.used ? inst.amp.idle + out/inst.amp.eff : 0;
+    inst.amps = inst.drawW/set.volt;
+  });
+}
+function buildInsts(ampInv, db, racks){
+  const insts=[]; let ord=0;
+  const gta=db.amps.find(a=>a.id==='gta8');
+  (racks||[]).forEach(r=>{ const t=RACK_TYPES[r.type]; if(!t||!gta) return;
+    for(let k=1;k<=t.n;k++) insts.push({amp:gta, key:r.id+'#'+k, label:(r.name||t.label)+(t.n>1?' · GTA '+k:''), rack:r, rackPos:k, panel:t.panel[k-1], chans:new Array(gta.ch).fill(null), ord:ord++}); });
+  db.amps.forEach(a=>{ const q=ampInv[a.id]||0; for(let i=1;i<=q;i++) insts.push({amp:a, key:a.id+'#'+i, label:a.name+(q>1?' #'+i:''), chans:new Array(a.ch).fill(null), ord:ord++}); });
+  return insts;
+}
+// Disposizione manuale: estrae le linee dal piano e le ricolloca dove indicato
+function layoutFromPlan(res){
+  const lines=[], seen=new Set();
+  res.insts.forEach((inst,a)=>inst.chans.forEach((c,i)=>{ if(!c||seen.has(c.chunk)) return; seen.add(c.chunk); lines.push({k:c.sigKey,n:c.n,a,s:i-c.secIdx}); }));
+  return lines;
+}
+function lineFits(inst, spk, secs, n, set){
+  const cap=capFor(inst.amp,spk,{...set,maxPerCh:99});
+  if(cap===0) return (inst.amp.closed||spk.onlyAmps) && !spk.strict && !set.cross ? `${spk.name} su ${inst.amp.name}: collegamento tra marchi diversi disattivato.` : `${spk.brand} non prevede ${spk.name} su ${inst.amp.name}.`;
+  if(n>cap) return `${inst.amp.name}: al massimo ${cap} ${spk.name} per canale.`;
+  const minZ=ampMinZ(inst.amp);
+  if(secs.some(s=>s.z/n < minZ-0.02)) return 'Carico sotto i '+minZ+' Ω del '+inst.amp.name+'.';
+  return '';
+}
+function planManual(ampInv, groups, db, set, lines, racks){
+  const spkById=Object.fromEntries(db.spk.map(s=>[s.id,s]));
+  const insts=buildInsts(ampInv, db, racks);
+  const sigs=expandSignals(groups, spkById);
+  sigs.forEach(s=>{ s.S=s.mode.secs.length; });
+  const byKey=Object.fromEntries(sigs.map(s=>[s.key,s]));
+  const placed={};
+  for(let li=0; li<lines.length; li++){
+    const L=lines[li], sig=byKey[L.k], inst=insts[L.a];
+    if(!sig||!inst||L.s<0||L.s+sig.S>inst.amp.ch) return null;
+    for(let k=0;k<sig.S;k++) if(inst.chans[L.s+k]) return null;
+    sig.mode.secs.forEach((sec,k)=>{ inst.chans[L.s+k]={sigKey:sig.key, sigName:sig.name, group:sig.group, spk:sig.spk, mode:sig.mode, sec, secIdx:k, n:L.n, chunk:li, S:sig.S, under:false}; });
+    placed[sig.key]=(placed[sig.key]||0)+L.n;
+  }
+  const unassigned=[];
+  for(const s of sigs){ const p=placed[s.key]||0; if(p>s.qty) return null; if(p<s.qty) unassigned.push({sig:s,qty:s.qty-p}); }
+  finalize(insts,set);
+  return {insts, unassigned, sigs, manual:true};
+}
+
+function connLabel(amp, i, chunkS, chunkStart){
+  const c=i+1;
+  switch(amp.conn){
+    case 'pair': { const o=Math.floor(i/2)+1; const pins=i%2?'2±':'1±';
+      if(chunkS===4) return `NL4 OUT${Math.floor(chunkStart/2)+1}+OUT${Math.floor(chunkStart/2)+2} → adattatore 2×NL4 → LKI8/NL8`;
+      return `NL4 OUT${o} · pin ${pins}`; }
+    case 'ttm': {
+      if(chunkS===2) return `NL4 CH${chunkStart+1} (1± = CH${chunkStart+1}, 2± = CH${chunkStart+2})`;
+      if(chunkS===4) return 'NL4 CH1 + NL4 CH3 → adattatore 2×NL4 → LKI8/NL8';
+      return i%2 ? `NL4 CH${c} · pin 1± (oppure NL4 CH${c-1} pin 2±)` : `NL4 CH${c} · pin 1±`; }
+    case 'single':
+      if(chunkS>1) return `NL4 CH${c} · pin 1± → split 2×NL4 → 1 NL4`;
+      return `NL4 CH${c} · pin 1±`;
+    case 'terminal': return `Morsetto CH${c} +/− → cavo a NL4`;
+    case 'ep':
+      if(chunkS===2) return 'Speakon superiore (1± = CH1, 2± = CH2)';
+      return i===0 ? 'Speakon superiore · pin 1±' : 'Speakon inferiore · pin 1±';
+  }
+  return '';
+}
+
+function warningsFor(res, set){
+  const w=[];
+  res.unassigned.forEach(u=>w.push({lvl:'bad', t:`${u.qty}× ${u.sig.spk.name} di “${u.sig.name}” senza canale: servono altri finali o più casse per canale.`}));
+  const seen=new Set();
+  res.insts.forEach(inst=>{
+    inst.chans.forEach((c,i)=>{ if(!c) return;
+      const k=inst.label+c.chunk;
+      if(c.secIdx===0 && !seen.has(k)){ seen.add(k);
+        if(c.S>1 && c.mode.id!=='2ch' && !inst.amp.dsp) w.push({lvl:'warn', t:`${inst.label}: ${c.spk.name} è multi-via su un finale senza DSP → serve un processore esterno con il preset.`});
+        if(c.spk.brand!==inst.amp.brand && (inst.amp.closed || c.spk.onlyAmps)) w.push({lvl:'warn', t:`${inst.label}: ${c.spk.name} (${c.spk.brand}) su finale ${inst.amp.brand}: niente preset ufficiale, serve un processore esterno. Verifica i limiti a mano.`});
+        else if(c.spk.brand==='Outline' && inst.amp.presets!=='Outline' && c.S>1) w.push({lvl:'warn', t:`${inst.label}: nessun preset Outline per ${c.spk.name}, usa un processore esterno (es. Newton).`});
+      }
+      if(c.ratio==null){} else if(c.ratio<0.7 || (c.under && c.ratio<1)) w.push({lvl:'bad', t:`${inst.label} can. ${i+1}: ${c.spk.name} ${c.sec.n} sottoalimentata (${Math.round(c.pBox)} W contro ${c.sec.aes} W AES).`});
+      else if(c.ratio<1) w.push({lvl:'warn', t:`${inst.label} can. ${i+1}: potenza un po' scarsa per ${c.spk.name} ${c.sec.n} (${Math.round(c.pBox)} W / ${c.sec.aes} W AES).`});
+      if(c.ratio!=null && c.ratio>2.5 && !inst.amp.dsp) w.push({lvl:'warn', t:`${inst.label} can. ${i+1}: ${Math.round(c.ratio*10)/10}× la potenza AES di ${c.spk.name} ${c.sec.n} su finale senza limiter: tieni giù il gain.`});
+    });
+  });
+  res.sigs.filter(s=>s.linkBroken).forEach(s=>w.push({lvl:'warn', t:`“${s.name}”: ${s.link} ${s.spk.name} sullo stesso canale sono troppe (carico o limite del costruttore). Linkale al massimo ${s.linkMax} a ${s.linkMax}: il piano qui sotto è già fatto così.`}));
+  const AMPN={gta8:'GTA Otto',ttm8k4:'TTM8K4+D',la4x:'LA4X',la8:'LA8',la12x:'LA12X',d80:'D80',d20:'D20','10d':'10D','30d':'30D'};
+  [...new Set(res.unassigned.filter(u=>u.sig.spk.onlyAmps).map(u=>u.sig.spk))].map(spk=>({sig:{spk}})).forEach(u=>w.push({lvl:'info', t:`${u.sig.spk.name}: finali previsti da ${u.sig.spk.brand}: ${Object.entries(u.sig.spk.onlyAmps).map(([k,v])=>`${AMPN[k]||k} (max ${v} per canale)`).join(', ')}.`}));
+  return w;
+}
+
+if(typeof module!=='undefined') module.exports={RACK_TYPES,hasPanel,hasLK8,DEFAULT_AMPS,DEFAULT_SPK,ampPower,maxBoxes,plan,planManual,layoutFromPlan,warningsFor,connLabel};
+
+</script>
+<script>
+(function(){
+const KEY='patchfinali.v3';
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtZ=z=> (Math.round(z*100)/100).toString().replace('.',',')+' Ω';
+const fmtW=w=> Math.round(w).toLocaleString('it-IT')+' W';
+const SET0={minZ:2,ratio:1,maxPerCh:4,volt:230};
+let SET={...SET0};
+const DB={amps:DEFAULT_AMPS,spk:DEFAULT_SPK};
+const SPK=Object.fromEntries(DB.spk.map(s=>[s.id,s]));
+const AMP=Object.fromEntries(DB.amps.map(a=>[a.id,a]));
+const catOf=s=>s.cat==='sub'?'sub':'top';
+
+// Posizioni: decidono i valori di partenza (segnali, tipo di cassa)
+const POS={
+  Main:{layout:'lr', cat:'top', spk:'butterfly', per:6},
+  Sub:{layout:'lr', cat:'sub', spk:'dbs', per:2},
+  Frontfill:{layout:'mono', cat:'top', spk:'eidos', per:2},
+  Outfill:{layout:'lr', cat:'top', spk:'vegas', per:1},
+  Downfill:{layout:'lr', cat:'top', spk:'mantas', per:2},
+  Delay:{layout:'lr', cat:'top', spk:'vegas', per:2},
+  Sidefill:{layout:'lr', cat:'top', spk:'vegas', per:1},
+  Monitor:{layout:'mix', cat:'top', spk:'isolde', per:1, mixes:4},
+  Altro:{layout:'mono', cat:null, spk:'vegas', per:1},
+};
+// Massimo di casse linkabili sullo stesso canale: limite costruttore e mai sotto 2 Ω
+function linkMax(spk, modeId){
+  const mode=spk.modes.find(m=>m.id===modeId)||spk.modes[0];
+  const zMax=Math.floor(Math.min(...mode.secs.map(s=>s.z))/SET.minZ+1e-9);
+  let m=Math.min(SET.maxPerCh, zMax);
+  if(spk.onlyAmps) m=Math.min(m, Math.max(...Object.values(spk.onlyAmps)));
+  else if(spk.maxPerCh) m=Math.min(m, spk.maxPerCh);
+  return Math.max(1,m);
+}
+const sigsOf=g=> g.layout==='lr'?2 : g.layout==='mix'? g.mixes : 1;
+function norm(g){ g.sigs=sigsOf(g); g.name=g.label||g.pos; const mx=linkMax(SPK[g.spk],g.mode); if(g.link>mx) g.link=mx; return g; }
+
+let st={ tab:'amps', inv:{example:false,amps:{},groups:[]}, addingAmp:false, edit:null, manual:null, reorder:false, sel:null };
+try{
+  const raw=localStorage.getItem(KEY);
+  // riapre l'ultimo progetto solo se toccato nelle ultime 24 ore, altrimenti parte da un progetto nuovo
+  if(raw){ const s=JSON.parse(raw); const fresh = s.t && (Date.now()-s.t) <= 24*3600*1000;
+    if(fresh){ if(s.inv) st.inv=s.inv; if(s.tab) st.tab=s.tab; if(s.manual) st.manual=s.manual; if(s.cur) st.cur=s.cur; } }
+}catch(e){}
+function migrateInv(inv){
+  inv.racks=inv.racks||[]; inv.amps=inv.amps||{};
+  const q=inv.amps.gta8||0;
+  for(let k=1;k<=q;k++){ const id='r'+Date.now().toString(36)+k; inv.racks.push({id,type:'r1',name:'Rack '+(inv.racks.length+1)});
+    const nm=(inv.ampNames||{})['gta8#'+k]; if(nm){ inv.ampNames[id+'#1']=nm; } }
+  delete inv.amps.gta8; delete inv.lk8;
+  return inv;
+}
+migrateInv(st.inv);
+st.inv.groups=(st.inv.groups||[]).filter(g=>SPK[g.spk]).map(norm);
+Object.keys(st.inv.amps||{}).forEach(k=>{ if(!AMP[k]) delete st.inv.amps[k]; });
+if(!['amps','spk','plan','note','sim'].includes(st.tab)) st.tab='amps';
+st.inv.example=false;
+try{ const h=location.hash.slice(1); if(['amps','spk','plan','note','sim'].includes(h)) st.tab=h; }catch(e){}
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({inv:st.inv,tab:st.tab,manual:st.manual,cur:st.cur,t:Date.now()})); }catch(e){} }
+const SKEY='patchfinali.setups';
+let setups=[]; try{ setups=JSON.parse(localStorage.getItem(SKEY)||'[]')||[]; }catch(e){ setups=[]; }
+function saveSetups(){ try{ localStorage.setItem(SKEY, JSON.stringify(setups)); }catch(e){} }
+st.open=new Set(); st.allOpen=false;
+const view=document.getElementById('view');
+const sheet=document.getElementById('sheet');
+let res=null;
+function setupSig(){ return JSON.stringify([!!st.inv.cross, (st.inv.racks||[]).map(r=>r.id+r.type), st.inv.amps, st.inv.groups.map(g=>[g.id,g.spk,g.mode,g.layout,g.mixes,g.perSig,g.link])]); }
+let manualDropped=false;
+function compute(){
+  SET={...SET0, cross:!!st.inv.cross, lk8:false};
+  res=null;
+  if(st.manual){
+    if(st.manual.sig===setupSig()) res=planManual(st.inv.amps, st.inv.groups, DB, SET, st.manual.lines, st.inv.racks||[]);
+    if(!res){ st.manual=null; st.reorder=false; st.sel=null; manualDropped=true; }
+  }
+  if(!res) res=plan(st.inv.amps, st.inv.groups, DB, SET, st.inv.racks||[]);
+  const names=st.inv.ampNames||{};
+  res.insts.forEach(i=>{ i.model=i.label; const n=(names[i.key]||'').trim(); if(n){ i.label=n; i.custom=true; } });
+  res.warn=warningsFor(res, SET);
+}
+
+function meters(){
+  const used=res.insts.filter(i=>i.used);
+  const totCh=res.insts.reduce((t,i)=>t+i.amp.ch,0), usedCh=res.insts.reduce((t,i)=>t+i.used,0);
+  const A=used.reduce((t,i)=>t+i.amps,0);
+  const boxes=res.sigs.reduce((t,s)=>t+s.qty,0);
+  const sb=document.getElementById('setupbtn');
+  if(sb) sb.innerHTML=`<span class="sl">Setup</span><span class="sn">${esc(st.cur?st.cur.name:'non salvato')}${st.cur&&isDirty()?' •':''}</span>`;
+  document.getElementById('meters').innerHTML=
+    `<span class="meter"><b>${usedCh}</b>/${totCh} canali</span><span class="meter"><b>${boxes}</b> casse</span><span class="meter">≈ <b>${A.toFixed(1).replace('.',',')}</b> A @ ${SET.volt} V</span>`;
+  document.getElementById('c-amps').textContent=res.insts.length;
+  document.getElementById('c-spk').textContent=boxes;
+  const bad=res.warn.filter(w=>w.lvl==='bad').length;
+  document.getElementById('c-plan').textContent= bad? bad+' ⚠' : (usedCh? 'ok':'—');
+  { const cn=document.getElementById('c-note'); if(cn) cn.textContent=NS.list.length||'—'; }
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===st.tab));
+}
+function stepper(id,val){ return `<div class="stepper"><button type="button" data-dec="${id}" aria-label="meno">−</button><output>${val}</output><button type="button" data-inc="${id}" aria-label="più">+</button></div>`; }
+
+/* ---------- FINALI ---------- */
+function ampSpec(a){ const zs=Object.keys(a.p).map(Number).sort((x,y)=>x-y), lo=zs[0]; return `${a.ch} ch · ${fmtW(a.p[4])} @4Ω${lo<4?` · ${fmtW(a.p[lo])} @${String(lo).replace('.',',')}Ω`:''}${a.dsp?' · DSP':''}${a.presets?' · preset '+esc(a.presets):''}`; }
+function brandTabs(brands, cur, attr){
+  return `<div class="btabs" role="tablist">${brands.map(b=>`<button type="button" role="tab" ${attr}="${esc(b)}" aria-selected="${b===cur}">${esc(b)}</button>`).join('')}</div>`;
+}
+function ampPicker(){
+  const brands=[...new Set(DB.amps.map(a=>a.brand))];
+  const cur=st.ampBrand||brands[0];
+  return `<div class="card picker" style="margin-top:12px">
+    <div class="pk-head"><span class="fl">Aggiungi finale</span><button class="btn ghost" data-act="cancelamp">Chiudi</button></div>
+    ${brandTabs(brands,cur,'data-abrand')}
+    <div class="list">${cur==='Outline'?Object.entries(RACK_TYPES).map(([k,t])=>{ const q=(st.inv.racks||[]).filter(r=>r.type===k).length;
+      return `<button type="button" class="pick" data-addrack="${k}"><span class="grow"><span class="nm">${esc(t.label)}</span><span class="spec">${t.n*8} ch · LK8 su tutti i canali${t.panel.some(p=>p.length)?` · Speakon BIAMP/MONO: ${t.panel.map((p,i)=>p.length?(t.n>1?'GTA '+(i+1)+' ':'')+'CH '+(p[0]+1)+'-'+(p[p.length-1]+1):'').filter(Boolean).join(', ')}`:''}</span></span>${q?`<span class="tag acc">${q} in lista</span>`:''}<span class="plus" aria-hidden="true">+</span></button>`; }).join(''):''}${DB.amps.filter(a=>a.brand===cur && a.id!=='gta8').map(a=>{ const q=st.inv.amps[a.id]||0;
+      return `<button type="button" class="pick" data-addamp="${a.id}"><span class="grow"><span class="nm">${esc(a.name)}</span><span class="spec">${ampSpec(a)}</span></span>${q?`<span class="tag acc">${q} in lista</span>`:''}<span class="plus" aria-hidden="true">+</span></button>`; }).join('')}</div>
+  </div>`;
+}
+function vAmps(){
+  const have=DB.amps.filter(a=>st.inv.amps[a.id]>0);
+  const racks=st.inv.racks||[];
+  let h=`<h2>Finali</h2><p class="lead">Aggiungi i finali che hai con te. I GTA Otto si aggiungono come rack. L'app decide da sola quali usare e come.</p>`;
+  if(!have.length && !racks.length) h+=`<p class="note">Nessun finale in lista.</p>`;
+  if(racks.length) h+=`<div class="list" style="margin-bottom:8px">`+racks.map(r=>{ const t=RACK_TYPES[r.type];
+    const pan=t.panel.map((p,i)=>p.length?`${t.n>1?'GTA '+(i+1)+': ':''}Speakon BIAMP/MONO su CH ${p[0]+1}-${p[p.length-1]+1}`:'').filter(Boolean).join(' · ');
+    return `<div class="row on ampcard"><div class="arow"><div class="grow"><div class="nm">${esc(t.label)}</div><div class="spec">${t.n}× GTA Otto · ${t.n*8} canali · LK8 su tutti i canali${pan?' · '+esc(pan):''}</div></div><button class="iconbtn" data-rackdel="${r.id}" aria-label="Togli ${esc(r.name)}">✕</button></div><div class="anames"><span class="fl">Rack</span><input type="text" class="aname" id="rn-${r.id}" data-rname="${r.id}" value="${esc(r.name)}" placeholder="${esc(t.label)}" aria-label="Nome del rack"></div><div class="anames"><span class="fl">Finali</span>${Array.from({length:t.n},(_,k)=>{ const key=r.id+'#'+(k+1); const ph='GTA '+(k+1)+(t.panel[k].length?' (Speakon '+(t.panel[k][0]+1)+'-'+(t.panel[k][t.panel[k].length-1]+1)+')':'');
+      return `<input type="text" class="aname" id="an-${key}" data-aname="${key}" value="${esc((st.inv.ampNames||{})[key]||'')}" placeholder="${esc(ph)}" aria-label="Nome del finale ${k+1} nel rack">`; }).join('')}</div></div>`; }).join('')+`</div>`;
+  h+=`<div class="list">`+have.map(a=>{ const q=st.inv.amps[a.id];
+    const nm=Array.from({length:q},(_,k)=>{ const key=a.id+'#'+(k+1), ph=a.name+(q>1?' #'+(k+1):'');
+      return `<input type="text" class="aname" id="an-${key}" data-aname="${key}" value="${esc((st.inv.ampNames||{})[key]||'')}" placeholder="${esc(ph)}" aria-label="Nome per ${esc(ph)}">`; }).join('');
+    return `<div class="row on ampcard"><div class="arow"><div class="grow"><div class="nm">${esc(a.name)} <span class="spec">${esc(a.brand)}</span></div><div class="spec">${ampSpec(a)}</div></div>${stepper('amp:'+a.id,q)}<button class="iconbtn" data-ampdel="${a.id}" aria-label="Togli ${esc(a.name)}">✕</button></div><div class="anames"><span class="fl">Nomi</span>${nm}</div></div>`; }).join('')+`</div>`;
+  h+= st.addingAmp
+    ? ampPicker()
+    : `<div class="btns"><button class="btn primary" data-act="addamp">+ Aggiungi finale</button></div>`;
+  const on=!!st.inv.cross;
+  h+=`<h3>Opzioni</h3><button type="button" class="row switchrow" data-act="cross" role="switch" aria-checked="${on}">
+    <span class="grow"><span class="nm">Collegamenti tra marchi diversi</span><span class="note" style="display:block">${on?'Attivi: casse L-Acoustics e d&b anche su altri finali, e altre casse sui finali L-Acoustics e d&b. Serve un processore esterno.':'Disattivi: L-Acoustics e d&b solo con i loro finali, come indica il costruttore.'}</span></span>
+    <span class="sw" aria-hidden="true"><span></span></span></button>`;
+  return h;
+}
+
+
+/* ---------- CASSE ---------- */
+function spkOptions(sel, cat){
+  const out=[]; const brands=[...new Set(DB.spk.map(s=>s.brand))];
+  brands.forEach(b=>['top','sub'].forEach(c=>{
+    if(cat && c!==cat) return;
+    const list=DB.spk.filter(s=>s.brand===b&&catOf(s)===c); if(!list.length) return;
+    out.push(`<optgroup label="${esc(b)} · ${c==='sub'?'Sub':'Teste'}">`+list.map(s=>`<option value="${s.id}"${s.id===sel?' selected':''}>${esc(s.name)}</option>`).join('')+`</optgroup>`);
+  }));
+  return out.join('');
+}
+function chunksOf(g){
+  const per=g.perSig, spk=SPK[g.spk];
+  const L=g.link||0;
+  if(per<=0) return [];
+  if(L){ const a=[]; let r=per; while(r>0){ a.push(Math.min(L,r)); r-=L; } return a; }
+  const mx=linkMax(spk,g.mode); const n=Math.ceil(per/mx); const a=[]; let r=per;
+  for(let i=n;i>0;i--){ const s=Math.ceil(r/i); a.push(s); r-=s; } return a;
+}
+function sigLabels(g){ const n=sigsOf(g); if(n===1) return ['']; if(g.layout==='lr') return ['L','R']; return Array.from({length:n},(_,i)=>'Mix '+(i+1)); }
+function shapeOf(spk){ if(catOf(spk)==='sub') return 'sub'; return spk.kind==='Line array'?'la':'top'; }
+function drawStack(g, mini){
+  const labels=sigLabels(g), ch=chunksOf(g), shape=shapeOf(SPK[g.spk]);
+  const cols=mini? labels.slice(0,2) : labels.slice(0,8);
+  const col=(lab)=>`<div class="scol">${!mini&&lab?`<div class="slab">${esc(lab)}</div>`:''}${ch.map((n,i)=>`<div class="lnk${n>1?' multi':''}">${Array.from({length:n},()=>`<i class="bx ${shape}"></i>`).join('')}${mini?'':`<span class="lnum">${i+1}</span>`}</div>`).join('')}</div>`;
+  return `<div class="stack${mini?' mini':''}${g.orient==='h'?' h':''}">${cols.map(col).join('')}${labels.length>cols.length?`<div class="more">+${labels.length-cols.length}</div>`:''}</div>`;
+}
+function summary(g){
+  const spk=SPK[g.spk], n=sigsOf(g), per=g.perSig, ch=chunksOf(g);
+  const nm=spk.name;
+  let a = g.layout==='lr' ? `Stereo, ${per} ${nm} per lato` : g.layout==='mix' ? `${n} mix, ${per} ${nm} per mix` : `Mono, ${per} ${nm}`;
+  if(per>1){
+    const lines=ch.length;
+    a+= g.link===1 ? ', nessun parallelo' : `, ${lines} ${lines===1?'linea':'linee'}${n>1?' per '+(g.layout==='lr'?'lato':'mix'):''}${g.link?'':' (auto)'}`;
+  }
+  const tot=ch.length*n*(SPK[g.spk].modes.find(m=>m.id===g.mode)||spk.modes[0]).secs.length;
+  return a+` → ${tot} ${tot===1?'canale':'canali'} di finale.`;
+}
+function groupRow(g){
+  const spk=SPK[g.spk];
+  return `<button type="button" class="grow-row" data-gedit="${g.id}">
+    <span class="miniwrap">${drawStack(g,true)}</span>
+    <span class="gtxt"><span class="gt">${esc(g.name)} <span class="gm">${esc(spk.name)}</span></span><span class="gs">${esc(summary(g))}</span></span>
+    <span class="chev" aria-hidden="true">›</span></button>`;
+}
+function vSpk(){
+  let h=`<h2>Casse</h2><p class="lead">Un blocco per ogni zona dell'impianto. Tocca un blocco per modificarlo.</p>`;
+  if(st.inv.example) h+=`<div class="banner"><span><span class="tag acc">Esempio</span> Due cluster da 6 MANTAS linkate 3 a 3, sub, frontfill e monitor.</span><span class="btns" style="margin:0"><button class="btn" data-act="keep">Tienilo</button><button class="btn danger" data-act="clear">Svuota tutto</button></span></div><div style="height:10px"></div>`;
+  h+= st.inv.groups.length? `<div class="list">${st.inv.groups.map(groupRow).join('')}</div>` : `<p class="note">Nessuna cassa. Aggiungi il primo blocco, per esempio il Main.</p>`;
+  h+=`<div class="btns"><button class="btn primary" data-act="newg">+ Aggiungi casse</button></div>`;
+  return h;
+}
+
+/* --- editor a schermo intero --- */
+function openEditor(id){
+  if(id){ st.edit={...clone(group(id)), _new:false}; }
+  else { const p=POS.Main; st.edit={id:newId(),pos:'Main',label:'',spk:p.spk,mode:SPK[p.spk].modes[0].id,layout:p.layout,mixes:p.mixes||2,perSig:p.per,link:0,_new:true}; }
+  renderSheet(); sheet.hidden=false; document.body.classList.add('locked');
+  setTimeout(()=>{ const f=sheet.querySelector('button,select'); if(f) f.focus({preventScroll:true}); },20);
+}
+function closeEditor(){ st.edit=null; sheet.hidden=true; sheet.innerHTML=''; document.body.classList.remove('locked'); }
+function renderSheet(){
+  const g=st.edit, spk=SPK[g.spk], modes=spk.modes, mode=modes.find(m=>m.id===g.mode)||modes[0];
+  const cat=POS[g.pos].cat, mx=linkMax(spk,mode.id);
+  const secs=mode.secs.map(s=>`${s.n} ${s.z} Ω${s.aes?' · '+s.aes+' W AES':''}`).join('  |  ');
+  const perLabel = g.layout==='lr'?'Quantità per lato': g.layout==='mix'?'Quantità per mix':'Quantità';
+  const linkOpts=[0,1,2,3,4];
+  const brands=[...new Set(DB.spk.filter(s=>!cat||catOf(s)===cat).map(s=>s.brand))];
+  const curB=brands.includes(g._brand)?g._brand:(brands.includes(spk.brand)?spk.brand:brands[0]);
+  const why = spk.onlyAmps ? `${spk.name}: ${Object.entries(spk.onlyAmps).map(([k,v])=>`${AMP[k].name} max ${v}`).join(' · ')} per canale (${spk.brand}).`
+    : mx<4 ? `${spk.name}: al massimo ${mx} sullo stesso canale${spk.maxPerCh&&spk.maxPerCh===mx?' (indicazione del costruttore)':' (sotto i 2 Ω)'}.` : '';
+  sheet.innerHTML=`<div class="sh-in" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+    <div class="sh-head"><button class="btn ghost" data-sh="cancel">Annulla</button><span id="sh-t" class="sh-title">${g._new?'Nuove casse':'Modifica'}</span><button class="btn primary" data-sh="save">Salva</button></div>
+    <div class="sh-body">
+      <div class="fld"><span class="fl">Posizione</span>
+        <div class="chips">${Object.keys(POS).map(p=>`<button type="button" class="chip big" data-pos="${p}" aria-pressed="${g.pos===p}">${p}</button>`).join('')}</div></div>
+      <div class="fld"><span class="fl">Modello</span>
+        ${brandTabs(brands,curB,'data-sbrand')}
+        <div class="chips">${DB.spk.filter(s=>s.brand===curB&&(!cat||catOf(s)===cat)).map(s=>`<button type="button" class="chip big" data-pickspk="${s.id}" aria-pressed="${s.id===g.spk}">${esc(s.name)}</button>`).join('')}</div>
+        ${curB!==spk.brand?`<span class="note">Selezionato: ${esc(spk.name)} (${esc(spk.brand)})</span>`:''}
+        ${modes.length>1?`<div class="seg" role="group" aria-label="Collegamento">${modes.map(m=>`<button type="button" data-pickmode="${m.id}" aria-pressed="${m.id===mode.id}">${esc(m.label)}</button>`).join('')}</div>`:''}
+        <span class="spec">${esc(secs)}</span></div>
+      <div class="fld"><span class="fl">Configurazione</span>
+        <div class="seg" role="group">
+          <button type="button" data-lay="lr" aria-pressed="${g.layout==='lr'}">Stereo L/R</button>
+          <button type="button" data-lay="mono" aria-pressed="${g.layout==='mono'}">Mono</button>
+          <button type="button" data-lay="mix" aria-pressed="${g.layout==='mix'}">Mix separati</button>
+        </div>
+        <div class="steps">
+          ${g.layout==='mix'?`<div class="stp"><span>Numero di mix</span>${stepper('mixes',g.mixes)}</div>`:''}
+          <div class="stp"><span>${perLabel}</span>${stepper('per',g.perSig)}</div>
+        </div></div>
+      <div class="fld${g.perSig<2?' dim':''}"><span class="fl">Link</span>
+        <div class="seg" role="group">${linkOpts.map(v=>`<button type="button" data-link="${v}" aria-pressed="${(g.link||0)===v}"${v>mx||(v>1&&v>g.perSig)||g.perSig<2&&v>0?' disabled':''}>${v===0?'Auto':v}</button>`).join('')}</div>
+        <span class="note">${g.perSig<2?'Una sola cassa: nessun parallelo.': esc(why || 'Auto: quante casse linkare sullo stesso canale lo decide l\'app.')}</span></div>
+      <div class="fld"><span class="fl">Disposizione</span>
+        <div class="seg" role="group">
+          <button type="button" data-orient="v" aria-pressed="${g.orient!=='h'}">Verticale</button>
+          <button type="button" data-orient="h" aria-pressed="${g.orient==='h'}">Orizzontale</button>
+        </div></div>
+      <div class="fld"><span class="fl">Anteprima</span>
+        <div class="prev">${drawStack(g,false)}</div>
+        <p class="sum">${esc(summary(g))}</p></div>
+      <div class="fld"><label class="f">Etichetta<input type="text" id="ed-label" data-ed="label" value="${esc(g.label)}" placeholder="${esc(g.pos)}"></label></div>
+      ${g._new?'':`<div class="btns"><button class="btn danger" data-sh="del">Elimina questo blocco</button></div>`}
+    </div></div>`;
+}
+function editChanged(){ norm(st.edit); renderSheet(); }
+
+/* ---------- PIANO ---------- */
+function ledFor(c){ if(!c) return 'off'; if(c.ratio==null) return 'ok'; if(c.ratio<0.7) return 'bad'; if(c.ratio<1) return 'warn'; return 'ok'; }
+function ownConn(amp,i){
+  if(amp.conn==='ttm') return `NL4 CH${i+1}`;
+  if(amp.conn==='ep') return i===0?'Speakon sup.':'Speakon inf.';
+  if(amp.conn==='dnb') return `NL4 ${'ABCD'[i]}`;
+  if(amp.conn==='dnbe') return `Euroblock ${i<2?'A/B':'C/D'} · ${'ABCD'[i]}`;
+  return `OUT ${i+1}`;
+}
+// Righe del piano = connettori fisici di uscita
+function outputRowsLK8(inst){
+  const a=inst.amp, ch=inst.chans, rows=[];
+  for(let b=0;b<a.ch/4;b++){
+    const L='LK8 '+'AB'[b]; let noted=false; let i=4*b;
+    while(i<4*b+4){
+      const c=ch[i];
+      if(c && c.S===4 && c.secIdx===0){ rows.push({conn:L, items:[0,1,2,3].map(j=>({i:i+j,pin:(j+1)+'±',c:ch[i+j]}))}); i+=4; continue; }
+      if(c && c.S===2 && c.secIdx===0){
+        const items=[{i,pin:'1±',c},{i:i+1,pin:'2±',c:ch[i+1]}];
+        if(a.conn==='pair') rows.push({conn:`OUT ${i/2+1}`,items});
+        else if(a.conn==='ttm') rows.push({conn:`NL4 CH${i+1}`,items});
+        else rows.push({conn:`${L} › ${(i%4)/2+1}`,items,note:'Breakout LK8 → 2× NL4 (due canali per NL4: 1± e 2±).'});
+        i+=2; continue;
+      }
+      const r={conn:`${L} › ${i%4+1}`, items:[{i,pin:'1±',c}]};
+      if(c && !noted){ r.note='Breakout LK8 → 4× NL4: un canale per NL4, sui pin 1±.'; noted=true; }
+      rows.push(r); i++;
+    }
+  }
+  return rows;
+}
+function outputRows(inst){
+  const rows=outputRowsRaw(inst);
+  // sub a 1 canale: i due woofer in parallelo vogliono il segnale su 1± e 2±
+  let told=false;
+  rows.forEach(r=>{ let w=false; r.items.forEach(it=>{ if(it.c && it.c.sec.n==='W1+W2' && it.pin==='1±'){ it.pin='1±/2±'; w=true; } });
+    if(w && !told){ r.note=(r.note?r.note+' ':'')+'Il cavo verso il sub deve portare il canale su 1± e 2± (woofer in parallelo).'; told=true; } });
+  return rows;
+}
+function outputRowsRack(inst){
+  const ch=inst.chans, rows=[], P=i=>hasPanel(inst,i);
+  for(let b=0;b<2;b++){
+    const L=`LK8 ${b?'5-8':'1-4'}`; let noted=false; let i=4*b;
+    while(i<4*b+4){
+      const c=ch[i];
+      if(c && c.S===4 && c.secIdx===0){ rows.push({conn:L, items:[0,1,2,3].map(j=>({i:i+j,pin:(j+1)+'±',c:ch[i+j]}))}); i+=4; continue; }
+      if(c && c.S===2 && c.secIdx===0){
+        const items=[{i,pin:'1±',c},{i:i+1,pin:'2±',c:ch[i+1]}];
+        if(P(i)) rows.push({conn:`BIAMP ${i+1}-${i+2}`,items});
+        else rows.push({conn:`${L} › ${i+1}-${i+2}`,items,note:'Su questo finale non ci sono Speakon BIAMP: serve un breakout LK8 → NL4 bi-amp.'});
+        i+=2; continue;
+      }
+      if(P(i)) rows.push({conn:`MONO ${i+1}`, items:[{i,pin:'1±//2±',c}]});
+      else { const r={conn:`${L} › ${i+1}`, items:[{i,pin:'1±',c}]}; if(c && !noted){ r.note='Breakout LK8 → 4× NL4: un canale per NL4.'; noted=true; } rows.push(r); }
+      i++;
+    }
+  }
+  return rows;
+}
+function outputRowsRaw(inst){
+  const a=inst.amp, ch=inst.chans, rows=[];
+  if(inst.rack) return outputRowsRack(inst);
+  if(hasLK8(a,SET)) return outputRowsLK8(inst);
+  if(a.conn==='pair'){
+    for(let k=0;k<a.ch/2;k++){
+      const x=ch[2*k], y=ch[2*k+1];
+      if(x && x.S===4 && x.secIdx===0){
+        if(a.quadName==='CA-COM') rows.push({conn:'CA-COM', items:[0,1,2,3].map(j=>({i:2*k+j,pin:['A/B','C/D','E/F','G/H'][j],c:ch[2*k+j]}))});
+        else if(a.quadName) rows.push({conn:a.quadName, note:a.quadNote, items:[0,1,2,3].map(j=>({i:2*k+j,pin:`${a.pairNames[k+(j>1?1:0)].replace('NL4 ','')} ${j%2?'2±':'1±'}`,c:ch[2*k+j]}))});
+        else rows.push({conn:`OUT ${k+1} + OUT ${k+2}`, items:[0,1,2,3].map(j=>({i:2*k+j,pin:`OUT ${k+1+(j>1?1:0)} ${j%2?'2±':'1±'}`,c:ch[2*k+j]})), note:'Adattatore 2×NL4 → LKI8 (NL8).'});
+        k++; continue;
+      }
+      const r={conn:a.pairNames?a.pairNames[k]:`OUT ${k+1}`, items:[{i:2*k,pin:'1±',c:x},{i:2*k+1,pin:'2±',c:y}]};
+      if(x&&y&&x.chunk!==y.chunk) r.note='Canali finiti: due linee sullo stesso NL4. Serve uno splitter NL4 → 2× NL4 (la seconda linea va portata da 2± a 1±). Con un finale in più non servirebbe.';
+      else if(!x&&y) r.note='La cassa deve ricevere i pin 2±: usa uno splitter o un cavo con 2± su 1±.';
+      rows.push(r);
+    }
+    return rows;
+  }
+  let i=0;
+  while(i<a.ch){
+    const c=ch[i];
+    if(c && c.S>1 && c.secIdx===0){
+      const S=c.S, items=Array.from({length:S},(_,j)=>({i:i+j,c:ch[i+j]}));
+      if(a.conn==='ttm' && S===2){ items[0].pin='1±'; items[1].pin='2±'; rows.push({conn:`NL4 CH${i+1}`,items}); }
+      else if(a.conn==='ttm'){ items.forEach((it,j)=>it.pin=`NL4 CH${i+1+(j>1?2:0)} ${j%2?'2±':'1±'}`); rows.push({conn:'NL4 CH1 + NL4 CH3',items,note:'Adattatore 2×NL4 → LKI8 (NL8).'}); }
+      else if(a.conn==='ep'){ items[0].pin='1±'; items[1].pin='2±'; rows.push({conn:'Speakon sup.',items}); }
+      else if(a.conn==='dnb' && S===2){ items[0].pin='1±'; items[1].pin='2±'; rows.push({conn:`NL4 ${'ABCD'[i]}`,items,note:'Modo 2-Way Active sul finale.'}); }
+      else if(a.conn==='dnbe' && S===2){ items[0].pin='canale '+'ABCD'[i]; items[1].pin='canale '+'ABCD'[i+1]; rows.push({conn:`Euroblock ${i<2?'A/B':'C/D'}`,items,note:'Modo 2-Way Active sul finale.'}); }
+      else { items.forEach((it,j)=>it.pin=`OUT ${i+1+j} → ${j?'2±':'1±'}`); rows.push({conn:`OUT ${i+1} + OUT ${i+2}`,items,note:'Cavo doppio 2×NL4 → 1 NL4 verso la cassa.'}); }
+      i+=S; continue;
+    }
+    rows.push({conn:ownConn(a,i), items:[{i,pin:'1±',c}]});
+    i++;
+  }
+  return rows;
+}
+function itemLine(it){
+  const x=it.c;
+  if(!x){ const dest=st.reorder&&st.sel!=null;
+    return dest ? `<button type="button" class="pinl free dest" data-free="${it.a}:${it.i}"><span class="led off"></span><span class="pin">${esc(it.pin)}</span><span>can. ${it.i+1} · sposta qui</span></button>`
+      : `<div class="pinl free"><span class="led off"></span><span class="pin">${esc(it.pin)}</span><span>can. ${it.i+1} · libero</span></div>`; }
+  const pw = x.sec.aes ? `${fmtW(x.pBox)}/cassa · ${x.ratio.toFixed(1).replace('.',',')}× AES` : `${fmtW(x.pBox)}/cassa`;
+  const sec = x.S>1 || !['FR','SUB'].includes(x.sec.n) ? `<b class="secn">${esc(x.sec.n)}</b> · ` : '';
+  return `<div class="pinl"><span class="led ${ledFor(x)}"></span><span class="pin">${esc(it.pin)}</span><span>can. ${it.i+1} · ${sec}<b>${fmtZ(x.zLoad)}</b> · ${pw}</span></div>`;
+}
+function worstLed(items){ const o={bad:3,warn:2,ok:1,off:0}; let w='off'; items.forEach(it=>{ const l=ledFor(it.c); if(o[l]>o[w]) w=l; }); return w; }
+function rowHtml(r,key){
+  const used=r.items.filter(it=>it.c);
+  const open = st.reorder || st.allOpen || st.open.has(key);
+  if(!open){
+    const seen=new Set(), parts=[];
+    used.forEach(it=>{ if(seen.has(it.c.chunk)) return; seen.add(it.c.chunk); parts.push(`<b>${esc(it.c.sigName)}</b> · ${it.c.n}× ${esc(it.c.spk.name)}`); });
+    return `<button type="button" class="orow compact${used.length?'':' empty'}" data-orow="${esc(key)}" aria-expanded="false"><span class="oconn">${esc(r.conn)}</span><span class="osum">${parts.length?parts.join(' + '):'libero'}${r.note&&used.length?' <span class="tag warn">nota</span>':''}</span><span class="led ${worstLed(r.items)}"></span><span class="chev" aria-hidden="true">›</span></button>`;
+  }
+  // raggruppa per linea (chunk)
+  const chunks=[]; r.items.forEach(it=>{ const k=it.c?it.c.chunk:'free'+it.i; let g=chunks.find(z=>z.k===k); if(!g){ g={k,c:it.c,items:[]}; chunks.push(g);} g.items.push(it); });
+  const tog=!(st.reorder||st.allOpen);
+  return `<div class="orow${used.length?'':' empty'}${tog?' tappable':''}"${tog?` data-orow="${esc(key)}"`:''}>${st.reorder||st.allOpen?`<div class="oconn">${esc(r.conn)}</div>`:`<button type="button" class="oconn otog" data-orow="${esc(key)}" aria-expanded="true">${esc(r.conn)} <span class="chev up" aria-hidden="true">›</span></button>`}<div class="obody">
+    ${chunks.map(g=> g.c ? (st.reorder
+        ? `<button type="button" class="oline mv${st.sel===g.c.chunk?' sel':''}" data-line="${g.c.chunk}"><div class="sig">${esc(g.c.sigName)}${st.sel===g.c.chunk?' <span class="tag acc">selezionata</span>':''}</div><div class="what">${g.c.n}× ${esc(g.c.spk.name)}${g.c.n>1?' linkate':''}</div>${g.items.map(itemLine).join('')}</button>`
+        : `<div class="oline"><div class="sig">${esc(g.c.sigName)}</div><div class="what">${g.c.n}× ${esc(g.c.spk.name)}${g.c.n>1?' linkate':''}</div>${g.items.map(itemLine).join('')}</div>`)
+      : `<div class="oline">${g.items.map(itemLine).join('')}</div>`).join('')}
+    ${r.note&&used.length?`<div class="onote">${esc(r.note)}</div>`:''}
+  </div></div>`;
+}
+function routing(inst){
+  const m=new Map();
+  inst.chans.forEach((c,i)=>{ if(!c) return; if(!m.has(c.sigName)) m.set(c.sigName,[]); m.get(c.sigName).push(i+1); });
+  const rng=a=>{ const out=[]; let s=a[0],p=a[0]; for(let k=1;k<=a.length;k++){ if(a[k]===p+1){p=a[k];continue;} out.push(s===p?`${s}`:`${s}–${p}`); s=p=a[k]; } return out.join(', '); };
+  return [...m.entries()].map(([n,a])=>({n,ch:rng(a)}));
+}
+function vPlan(){
+  if(!res.insts.length) return `<h2>Piano collegamenti</h2><p class="lead">Aggiungi almeno un finale nella scheda Finali.</p>`;
+  if(!res.sigs.length) return `<h2>Piano collegamenti</h2><p class="lead">Aggiungi le casse nella scheda Casse.</p>`;
+  const showAll=st.reorder||res.manual;
+  const usedI=res.insts.filter(i=>i.used||showAll), unusedI=res.insts.filter(i=>!i.used&&!showAll);
+  let h=`<h2>Piano collegamenti</h2><p class="lead">Cosa collegare a ogni uscita. Tocca un'uscita per vedere pin, carico e potenza.</p>`;
+  if(manualDropped){ h+=`<div class="alert"><span class="led info"></span><span>Hai cambiato finali o casse: la disposizione manuale è stata sostituita da quella automatica.</span></div>`; manualDropped=false; }
+  if(st.reorder){
+    h+=`<div class="reobar"><span>${st.sel==null?'Tocca la linea da spostare.':'Ora tocca un\'uscita libera per spostarla, o un\'altra linea per scambiarle.'}</span><span class="btns" style="margin:0">${st.sel!=null?'<button class="btn" data-act="desel">Annulla scelta</button>':''}<button class="btn primary" data-act="reodone">Fine</button></span></div>`;
+  } else {
+    h+=`<div class="btns" style="margin:4px 0 0">${res.manual?'<span class="tag acc" style="align-self:center">Disposizione manuale</span>':''}<button class="btn" data-act="reorder">Riordina uscite</button><button class="btn ghost" data-act="allopen">${st.allOpen?'Comprimi tutto':'Espandi tutto'}</button>${res.manual?'<button class="btn ghost" data-act="auto">Torna all\'automatico</button>':''}</div>`;
+  }
+  h+=`<div class="alerts">`+(res.warn.length? res.warn.map(w=>`<div class="alert"><span class="led ${w.lvl}"></span><span>${esc(w.t)}</span></div>`).join('') : `<div class="alert"><span class="led ok"></span><span>Tutte le casse hanno un'uscita, carichi e potenze nei limiti.</span></div>`)+`</div>`;
+  usedI.forEach(inst=>{
+    const ai=res.insts.indexOf(inst);
+    h+=`<section class="amp"><div class="amp-h"><span class="t">${esc(inst.label)}${inst.custom?` <span class="mdl">${esc(inst.model)}</span>`:''}</span><span class="spec">${inst.used}/${inst.amp.ch} canali · ≈ ${inst.amps.toFixed(1).replace('.',',')} A</span></div>`;
+    if(inst.used) h+=`<div class="route1"><span class="fl">Ingressi</span> ${routing(inst).map(r=>`<b>${esc(r.n)}</b> → ${r.ch}`).join(' · ')}</div>`;
+    h+=`<div class="outs">${outputRows(inst).map(r=>{ r.items.forEach(it=>it.a=ai); return rowHtml(r, inst.key+'|'+r.conn); }).join('')}</div></section>`;
+  });
+  if(unusedI.length) h+=`<h3>Finali non necessari</h3><p class="unused">${unusedI.map(i=>esc(i.label)).join(', ')}: puoi lasciarli nel case o tenerli di scorta.</p>`;
+  h+=`<div class="btns"><button class="btn primary" data-act="copy">Copia piano come testo</button></div><div id="copybox"></div>`;
+  return h;
+}
+function planText(){
+  const num=v=>String(Math.round(v*10)/10).replace('.',',');
+  let t='';
+  res.insts.filter(i=>i.used).forEach(inst=>{
+    t+=`${t?'\n':''}*${inst.label.toUpperCase()}*${inst.custom?' · '+inst.model:''}  (≈ ${num(inst.amps)} A)\n`;
+    outputRows(inst).forEach(r=>{
+      const seen=new Set(), parts=[];
+      r.items.forEach(it=>{ if(!it.c||seen.has(it.c.chunk)) return; seen.add(it.c.chunk); parts.push(`${it.c.sigName} · ${it.c.n}× ${it.c.spk.name}`); });
+      t+=`${r.conn}: ${parts.length? parts.join(' + ')+(parts.length>1?' (splitter)':'') : 'libero'}\n`;
+    });
+  });
+  if(res.warn.length) t+='\n'+res.warn.map(w=>'⚠ '+w.t).join('\n')+'\n';
+  return t;
+}
+function lineInfo(li){
+  for(const inst of res.insts) for(const c of inst.chans) if(c&&c.chunk===li) return c;
+  return null;
+}
+function chFreeFor(a,start,S,li){
+  const inst=res.insts[a]; if(start<0||start+S>inst.amp.ch) return false;
+  for(let k=0;k<S;k++){ const c=inst.chans[start+k]; if(c && c.chunk!==li) return false; }
+  return true;
+}
+function lineTap(li){
+  if(st.sel==null){ st.sel=li; render(); return; }
+  if(st.sel===li){ st.sel=null; render(); return; }
+  const A=st.manual.lines[st.sel], B=st.manual.lines[li], ca=lineInfo(st.sel), cb=lineInfo(li);
+  if(ca.S!==cb.S){ toast('Si possono scambiare solo linee con lo stesso numero di canali'); return; }
+  const ea=lineFits(res.insts[B.a],ca.spk,ca.mode.secs,A.n,SET), eb=lineFits(res.insts[A.a],cb.spk,cb.mode.secs,B.n,SET);
+  if(ea||eb){ toast(ea||eb); return; }
+  const s0=snap(); const t={a:A.a,s:A.s}; A.a=B.a; A.s=B.s; B.a=t.a; B.s=t.s;
+  st.sel=null; render(); toast('Linee scambiate', ()=>{ undoTo(s0)(); st.reorder=true; render(); });
+}
+function moveTo(a,i){
+  if(st.sel==null) return;
+  const L=st.manual.lines[st.sel], c=lineInfo(st.sel), S=c.S;
+  const start = S>1 ? i-(i%S) : i;
+  if(!chFreeFor(a,start,S,st.sel)){ toast(`Servono ${S} canali liberi vicini (${S===2?'una coppia 1-2, 3-4…':'un blocco da '+S}).`); return; }
+  const err=lineFits(res.insts[a],c.spk,c.mode.secs,L.n,SET); if(err){ toast(err); return; }
+  const s0=snap(); L.a=a; L.s=start; st.sel=null; render(); toast('Linea spostata', ()=>{ undoTo(s0)(); st.reorder=true; render(); });
+}
+/* ---------- SETUP SALVATI ---------- */
+function curData(){ return JSON.stringify({inv:st.inv, manual:st.manual}); }
+function isDirty(){ if(!st.cur) return true; const s=setups.find(x=>x.id===st.cur.id); return !s || JSON.stringify(s.data)!==curData(); }
+function fmtDate(t){ try{ return new Date(t).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+function setupSummary(d){ const a=Object.values(d.inv.amps||{}).reduce((x,y)=>x+y,0)+(d.inv.racks||[]).reduce((x,r)=>x+((RACK_TYPES[r.type]||{}).n||0),0); const g=(d.inv.groups||[]); const b=g.reduce((x,y)=>x+(y.perSig||0)*sigsOf(y),0); return `${a} finali · ${b} casse`; }
+function openSetups(){ st.setupsOpen=true; st.confirmDel=null; renderSetups(); sheet.hidden=false; document.body.classList.add('locked'); }
+function closeSetups(){ st.setupsOpen=false; sheet.hidden=true; sheet.innerHTML=''; document.body.classList.remove('locked'); }
+function renderSetups(){
+  const cur=st.cur && setups.find(x=>x.id===st.cur.id);
+  const list=[...setups].sort((a,b)=>b.t-a.t);
+  sheet.innerHTML=`<div class="sh-in" role="dialog" aria-modal="true" aria-labelledby="su-t">
+    <div class="sh-head"><span></span><span id="su-t" class="sh-title">Setup</span><button class="btn" data-su="close">Chiudi</button></div>
+    <div class="sh-body">
+      <div class="fld"><span class="fl">Setup attuale</span>
+        <input type="text" id="su-name" value="${esc(cur?cur.name:'')}" placeholder="Nome (es. Piazza Duomo 12/10)" aria-label="Nome del setup">
+        <span class="note">${cur? (isDirty()?'Modifiche non salvate.':'Salvato il '+fmtDate(cur.t)+'.') : 'Non ancora salvato.'}</span>
+        <div class="btns" style="margin:0">${cur?'<button class="btn primary" data-su="save">Salva</button><button class="btn" data-su="saveas">Salva Come</button>':'<button class="btn primary" data-su="saveas">Salva</button>'}<button class="btn ghost" data-su="new">Nuovo Setup</button></div>
+      </div>
+      <div class="fld"><span class="fl">Setup salvati</span>
+        ${list.length? `<div class="list">${list.map(s=>`<div class="surow${cur&&cur.id===s.id?' on':''}"><div class="grow"><div class="nm">${esc(s.name)}</div><div class="spec">${fmtDate(s.t)} · ${setupSummary(s.data)}</div></div>
+          <div class="btns" style="margin:0">${st.confirmDel===s.id?`<button class="btn danger" data-su="delyes" data-id="${s.id}">Elimina</button><button class="btn" data-su="delno">No</button>`:`<button class="btn primary" data-su="load" data-id="${s.id}">Apri</button><button class="btn" data-su="dup" data-id="${s.id}">Duplica</button><button class="iconbtn" data-su="del" data-id="${s.id}" aria-label="Elimina ${esc(s.name)}">✕</button>`}</div></div>`).join('')}</div>`
+          : '<p class="note">Nessun setup salvato. Sono salvati su questo telefono.</p>'}
+      </div>
+    </div></div>`;
+}
+function suName(){ const v=(document.getElementById('su-name')||{}).value; return (v||'').trim(); }
+sheet.addEventListener('click',e=>{
+  if(!st.setupsOpen) return;
+  const t=e.target.closest('button'); if(!t) return; const d=t.dataset; if(!d.su) return;
+  e.stopImmediatePropagation();
+  const now=Date.now();
+  switch(d.su){
+    case 'close': closeSetups(); render(); break;
+    case 'save': { const s=setups.find(x=>x.id===st.cur.id); s.name=suName()||s.name; s.data=JSON.parse(curData()); s.t=now; st.cur={id:s.id,name:s.name}; saveSetups(); save(); renderSetups(); meters(); toast('Setup salvato'); break; }
+    case 'saveas': { const id='s'+now.toString(36); const name=suName()||('Setup '+fmtDate(now)); setups.push({id,name,t:now,data:JSON.parse(curData())}); st.cur={id,name}; saveSetups(); save(); renderSetups(); meters(); toast('Setup salvato'); break; }
+    case 'new': { const s=snap(); st.inv={example:false,amps:{},groups:[],racks:[]}; st.manual=null; st.cur=null; closeSetups(); render(); toast('Nuovo setup', undoTo(s)); break; }
+    case 'load': { const s=snap(); const x=setups.find(y=>y.id===d.id); const dd=clone(x.data); st.inv=migrateInv(dd.inv); st.manual=dd.manual||null; st.cur={id:x.id,name:x.name}; st.reorder=false; st.sel=null; closeSetups(); st.tab='plan'; render(); toast('Aperto: '+x.name, undoTo(s)); break; }
+    case 'dup': { const x=setups.find(y=>y.id===d.id); setups.push({id:'s'+now.toString(36),name:x.name+' (copia)',t:now,data:clone(x.data)}); saveSetups(); renderSetups(); toast('Setup duplicato'); break; }
+    case 'del': st.confirmDel=d.id; renderSetups(); break;
+    case 'delno': st.confirmDel=null; renderSetups(); break;
+    case 'delyes': { const i=setups.findIndex(y=>y.id===d.id); const x=setups[i]; setups.splice(i,1); if(st.cur&&st.cur.id===x.id) st.cur=null; st.confirmDel=null; saveSetups(); save(); renderSetups(); meters();
+      toast('Setup eliminato', ()=>{ setups.splice(i,0,x); saveSetups(); if(st.setupsOpen) renderSetups(); }); break; }
+  }
+}, true);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && st.setupsOpen){ closeSetups(); render(); } });
+
+function fitMinis(){
+  view.querySelectorAll('.miniwrap').forEach(w=>{ const s=w.firstElementChild; if(!s) return; s.style.transform='';
+    const k=Math.min(1, (w.clientWidth-2)/s.scrollWidth, (w.clientHeight-2)/s.scrollHeight); if(k<1) s.style.transform=`scale(${k})`; });
+}
+function render(){
+  compute(); meters();
+  if(st.tab==='sim'){ view.innerHTML=''; view.hidden=true; if(window.SIM) SIM.show(); fitMinis(); save(); return; }
+  view.hidden=false; if(window.SIM) SIM.hide();
+  view.innerHTML = st.tab==='amps'?vAmps(): st.tab==='spk'?vSpk(): st.tab==='note'?vNote(): vPlan();
+  fitMinis();
+  save();
+}
+let toastEl=null, toastTimer=null;
+function toast(t, undo){
+  if(toastEl){ toastEl.remove(); clearTimeout(toastTimer); }
+  const d=document.createElement('div'); d.className='toast'+(undo?' undo':''); d.setAttribute('role','status');
+  d.innerHTML=`<span>${esc(t)}</span>`;
+  if(undo){ const b=document.createElement('button'); b.type='button'; b.textContent='Annulla'; b.addEventListener('click',()=>{ undo(); d.remove(); toastEl=null; toast('Annullato'); }); d.appendChild(b); }
+  document.body.appendChild(d); toastEl=d;
+  toastTimer=setTimeout(()=>{ d.classList.add('out'); setTimeout(()=>{ d.remove(); if(toastEl===d) toastEl=null; },320); }, undo?5000:1800);
+}
+function snap(){ return clone({inv:st.inv, manual:st.manual, cur:st.cur||null}); }
+function undoTo(s){ return ()=>{ st.inv=s.inv; st.manual=s.manual; st.cur=s.cur; st.reorder=false; st.sel=null; render(); }; }
+const group=id=>st.inv.groups.find(g=>g.id===id);
+const newId=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const unExample=()=>{ st.inv.example=false; };
+
+document.getElementById('setupbtn').addEventListener('click',()=>openSetups());
+/* Modalità notte (colori Carbonio) */
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
+let night=false; try{ night=localStorage.getItem('patchfinali.night')==='1'; }catch(e){}
+function applyNight(){
+  const r=document.documentElement; if(night) r.setAttribute('data-night',''); else r.removeAttribute('data-night');
+  const b=document.getElementById('nightbtn'); b.setAttribute('aria-pressed',night); b.innerHTML=night?SUN:MOON; b.setAttribute('aria-label',night?'Modalità giorno':'Modalità notte'); b.title=b.getAttribute('aria-label');
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content', night?'#0f0f10':'#d9dde1');
+}
+document.getElementById('nightbtn').addEventListener('click',()=>{ night=!night; try{ localStorage.setItem('patchfinali.night',night?'1':'0'); }catch(e){} applyNight(); });
+applyNight();
+document.querySelector('nav.tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-tab]'); if(!b) return;
+  st.tab=b.dataset.tab; st.addingAmp=false; render(); window.scrollTo(0,0);
+});
+
+view.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-orow]'); if(!t) return;
+  const d=t.dataset;
+  if(d.inc||d.dec){
+    const [kind,id]=(d.inc||d.dec).split(':'); const delta=d.inc?1:-1;
+    if(kind==='amp'){ st.inv.amps[id]=Math.max(1,Math.min(20,(st.inv.amps[id]||0)+delta)); unExample(); render(); }
+    return;
+  }
+  if(d.ampdel){ const s=snap(); const n=AMP[d.ampdel].name; delete st.inv.amps[d.ampdel]; unExample(); render(); toast(n+' tolto', undoTo(s)); return; }
+  if(d.gedit){ openEditor(d.gedit); return; }
+  if(d.orow){ st.open.has(d.orow)? st.open.delete(d.orow) : st.open.add(d.orow); render(); return; }
+  if(d.line!=null){ lineTap(parseInt(d.line,10)); return; }
+  if(d.free){ const [a,i]=d.free.split(':').map(Number); moveTo(a,i); return; }
+  if(d.abrand){ st.ampBrand=d.abrand; render(); return; }
+  if(d.addrack){ st.inv.racks=st.inv.racks||[]; const t=RACK_TYPES[d.addrack]; st.inv.racks.push({id:'r'+Date.now().toString(36), type:d.addrack, name:'Rack '+(st.inv.racks.length+1)}); st.addingAmp=false; unExample(); render(); toast(t.label+' aggiunto'); return; }
+  if(d.rackdel){ const s=snap(); st.inv.racks=(st.inv.racks||[]).filter(r=>r.id!==d.rackdel); unExample(); render(); toast('Rack tolto', undoTo(s)); return; }
+  if(d.addamp){ st.inv.amps[d.addamp]=(st.inv.amps[d.addamp]||0)+1; st.addingAmp=false; unExample(); render(); toast(AMP[d.addamp].name+' aggiunto'); return; }
+  switch(d.act){
+    case 'newg': openEditor(null); break;
+    case 'allopen': st.allOpen=!st.allOpen; st.open.clear(); render(); break;
+    case 'setups': openSetups(); break;
+    case 'cross': st.inv.cross=!st.inv.cross; render(); toast(st.inv.cross?'Collegamenti tra marchi attivi':'Collegamenti tra marchi disattivi'); break;
+    case 'reorder': if(!st.manual) st.manual={sig:setupSig(), lines:layoutFromPlan(res)}; st.reorder=true; st.sel=null; render(); break;
+    case 'reodone': st.reorder=false; st.sel=null; render(); break;
+    case 'desel': st.sel=null; render(); break;
+    case 'auto': { const s=snap(); st.manual=null; st.reorder=false; st.sel=null; render(); toast('Disposizione automatica', undoTo(s)); break; }
+    case 'addamp': st.addingAmp=true; render(); setTimeout(()=>{ const c=view.querySelector('.picker'); if(c) c.scrollIntoView({block:'nearest'}); },30); break;
+    case 'cancelamp': st.addingAmp=false; render(); break;
+    case 'keep': unExample(); render(); break;
+    case 'clear': { const s=snap(); st.inv={example:false,amps:{},groups:[],racks:[]}; st.manual=null; render(); toast('Setup svuotato', undoTo(s)); break; }
+    case 'copy': {
+      const txt=planText();
+      const fallback=()=>{ const box=document.getElementById('copybox'); box.innerHTML=`<p class="note">Copia il testo qui sotto:</p><textarea class="copy" id="copytxt" readonly></textarea>`; const ta=document.getElementById('copytxt'); ta.value=txt; ta.focus(); ta.select(); };
+      try{ navigator.clipboard.writeText(txt).then(()=>toast('Piano copiato'),fallback); }catch(err){ fallback(); }
+      break; }
+  }
+});
+view.addEventListener('input',e=>{ const t=e.target; if(t.dataset.rname){ const r=(st.inv.racks||[]).find(x=>x.id===t.dataset.rname); if(r){ r.name=t.value; compute(); meters(); save(); } return; } if(t.dataset.aname){ st.inv.ampNames=st.inv.ampNames||{}; st.inv.ampNames[t.dataset.aname]=t.value; compute(); meters(); save(); } });
+view.addEventListener('change',e=>{
+  const t=e.target;
+
+});
+
+sheet.addEventListener('click',e=>{
+  const t=e.target.closest('button'); if(!t||t.disabled) return;
+  const d=t.dataset, g=st.edit; if(!g) return;
+  if(d.sh==='cancel'){ closeEditor(); return; }
+  if(d.sh==='save'){
+    const clean=norm({...g}); delete clean._new;
+    const i=st.inv.groups.findIndex(x=>x.id===g.id);
+    if(i>=0) st.inv.groups[i]=clean; else st.inv.groups.push(clean);
+    unExample(); closeEditor(); render(); toast('Salvato'); return; }
+  if(d.sh==='del'){ const s=snap(); st.inv.groups=st.inv.groups.filter(x=>x.id!==g.id); unExample(); closeEditor(); render(); toast('Blocco eliminato', undoTo(s)); return; }
+  if(d.pos){ const p=POS[d.pos]; g.pos=d.pos; delete g._brand; g.layout=p.layout; if(p.mixes) g.mixes=p.mixes;
+    if(p.cat && catOf(SPK[g.spk])!==p.cat){ g.spk=p.spk; g.mode=SPK[p.spk].modes[0].id; g.perSig=p.per; g.link=0; }
+    editChanged(); return; }
+  if(d.lay){ g.layout=d.lay; editChanged(); return; }
+  if(d.sbrand){ g._brand=d.sbrand; renderSheet(); return; }
+  if(d.pickspk){ g.spk=d.pickspk; g.mode=SPK[d.pickspk].modes[0].id; g._brand=SPK[d.pickspk].brand; editChanged(); return; }
+  if(d.pickmode){ g.mode=d.pickmode; editChanged(); return; }
+  if(d.orient){ g.orient=d.orient; editChanged(); return; }
+  if(d.link!=null){ g.link=parseInt(d.link,10); editChanged(); return; }
+  if(d.inc||d.dec){ const k=d.inc||d.dec, delta=d.inc?1:-1;
+    if(k==='per') g.perSig=Math.max(1,Math.min(48,g.perSig+delta));
+    if(k==='mixes') g.mixes=Math.max(2,Math.min(24,g.mixes+delta));
+    if(g.link>g.perSig) g.link=0;
+    editChanged(); return; }
+});
+sheet.addEventListener('change',e=>{
+  const t=e.target, g=st.edit; if(!g) return;
+  if(t.dataset.ed==='spk'){ g.spk=t.value; g.mode=SPK[t.value].modes[0].id; editChanged(); }
+  if(t.dataset.ed==='mode'){ g.mode=t.value; editChanged(); }
+});
+sheet.addEventListener('input',e=>{ if(e.target.dataset.ed==='label' && st.edit) st.edit.label=e.target.value; });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && st.edit) closeEditor(); });
+
+/* ===== NOTE (salvate su GitHub: ikodaistudio/ikodaistudio.github.io → amprack/note.json) ===== */
+const GH={owner:'ikodaistudio', repo:'ikodaistudio.github.io', branch:'main', path:'amprack/note.json'};
+const GH_API=`https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.path}`;
+const NKEY='amprack.note.cache', TKEY='amprack.gh.token';
+const NS={ list:[], loaded:false, loading:false, err:'', when:0, q:'', edit:null, busy:false };
+try{ const c=JSON.parse(localStorage.getItem(NKEY)||'null'); if(c&&Array.isArray(c.notes)){ NS.list=c.notes; NS.when=c.when||0; } }catch(e){}
+const ghToken=()=>{ try{ return localStorage.getItem(TKEY)||''; }catch(e){ return ''; } };
+const b64dec=s=>{ const bin=atob(s.replace(/\s/g,'')); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new TextDecoder().decode(u); };
+const b64enc=s=>{ const u=new TextEncoder().encode(s); let bin=''; for(let i=0;i<u.length;i+=0x8000) bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(bin); };
+function ghHeaders(auth){ const h={'Accept':'application/vnd.github+json'}; const t=auth&&ghToken(); if(t) h.Authorization='Bearer '+t; return h; }
+async function ghGet(auth){
+  const r=await fetch(GH_API+'?ref='+GH.branch+'&_='+Date.now(),{headers:ghHeaders(auth),cache:'no-store'});
+  if(r.status===404) return {notes:[],sha:null};
+  if(!r.ok) throw new Error(r.status===403?'Troppe richieste a GitHub, riprova tra qualche minuto':'GitHub ha risposto '+r.status);
+  const j=await r.json(); let data={notes:[]};
+  try{ data=JSON.parse(b64dec(j.content)); }catch(e){}
+  return {notes:Array.isArray(data.notes)?data.notes:[], sha:j.sha};
+}
+function nCache(){ try{ localStorage.setItem(NKEY, JSON.stringify({notes:NS.list, when:NS.when})); }catch(e){} }
+async function loadNotes(){
+  if(NS.loading) return; NS.loading=true; NS.err=''; if(st.tab==='note') render();
+  try{ const g=await ghGet(!!ghToken()); NS.list=g.notes; NS.loaded=true; NS.when=Date.now(); nCache(); }
+  catch(e){ NS.err= navigator.onLine===false ? 'Sei offline: vedi la copia salvata su questo dispositivo' : (e.message||'Errore di rete'); }
+  NS.loading=false; if(st.tab==='note') render();
+}
+/* Applica la modifica sull'ultima versione online, così non si perde quello scritto da un altro dispositivo */
+async function pushNotes(apply, msg){
+  for(let tryN=0; tryN<2; tryN++){
+    const g=await ghGet(true);
+    const next=apply(g.notes.map(n=>({...n})));
+    const body={message:msg, content:b64enc(JSON.stringify({notes:next},null,1)+'\n'), branch:GH.branch};
+    if(g.sha) body.sha=g.sha;
+    const r=await fetch(GH_API,{method:'PUT',headers:{...ghHeaders(true),'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(r.ok){ NS.list=next; NS.loaded=true; NS.when=Date.now(); nCache(); return; }
+    if(r.status===409||r.status===422&&tryN===0) continue;
+    if(r.status===401) throw new Error('Chiave GitHub non valida o scaduta: impostala di nuovo');
+    if(r.status===403||r.status===404) throw new Error('La chiave non ha il permesso di scrivere sul progetto');
+    throw new Error('GitHub ha risposto '+r.status);
+  }
+  throw new Error('Qualcun altro ha salvato nello stesso momento, riprova');
+}
+const nSorted=()=>NS.list.slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
+const nDate=t=>{ try{ return new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'}); }catch(e){ return ''; } };
+const nMatch=(n,q)=>!q || (n.title+' '+n.body).toLowerCase().includes(q.toLowerCase());
+function vNote(){
+  const tok=!!ghToken();
+  let h=`<h2>Note</h2><p class="lead">Appunti di lavoro salvati online. Li ritrovi uguali da telefono e da computer.</p>`;
+  h+=`<div class="nbar"><input type="search" id="nsearch" placeholder="Cerca nelle note" value="${esc(NS.q)}" aria-label="Cerca nelle note">`;
+  h+= tok ? `<button type="button" class="btn primary" data-n="new">+ Nuova nota</button>` : '';
+  h+=`</div>`;
+  if(!tok) h+=`<div class="banner"><span>Su questo dispositivo puoi leggere le note. Per scriverle serve la chiave GitHub.</span><button type="button" class="btn" data-n="key">Imposta chiave</button></div>`;
+  const stat = NS.loading ? 'Aggiornamento…' : NS.err ? esc(NS.err) : NS.when ? 'Aggiornate il '+nDate(NS.when)+' alle '+new Date(NS.when).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}) : '';
+  h+=`<p class="note nstat">${stat}${!NS.loading?` · <button type="button" class="linkbtn" data-n="reload">Aggiorna</button>`:''}${tok?` · <button type="button" class="linkbtn" data-n="key">Chiave</button>`:''}</p>`;
+  const L=nSorted();
+  if(!L.length) h+= NS.loading||!NS.loaded&&!NS.err ? '' : `<p class="unused">Nessuna nota.</p>`;
+  h+=`<div class="list nlist">`+L.map(n=>`<article class="ncard" data-nid="${esc(n.id)}"${nMatch(n,NS.q)?'':' hidden'}>
+    <div class="nhead"><h3 class="nt">${esc(n.title||'Senza titolo')}</h3>${tok?`<button type="button" class="chip" data-nedit="${esc(n.id)}">Modifica</button>`:''}</div>
+    <div class="nb">${esc(n.body||'')}</div>
+    <div class="spec">${nDate(n.updated||n.created)}</div></article>`).join('')+`</div>`;
+  h+=`<p class="unused" id="nnone" hidden>Nessuna nota trovata.</p>`;
+  return h;
+}
+function nFilter(){
+  let any=false; view.querySelectorAll('.ncard').forEach(c=>{ const n=NS.list.find(x=>x.id===c.dataset.nid); const ok=n&&nMatch(n,NS.q); c.hidden=!ok; if(ok) any=true; });
+  const e=document.getElementById('nnone'); if(e) e.hidden=any||!NS.list.length;
+}
+const nsheet=document.createElement('div'); nsheet.id='nsheet'; nsheet.hidden=true; nsheet.setAttribute('role','dialog'); nsheet.setAttribute('aria-modal','true'); document.body.appendChild(nsheet);
+function openNote(id){
+  const n=id?NS.list.find(x=>x.id===id):null;
+  NS.edit={mode:'note', id:n?n.id:null, title:n?n.title:'', body:n?n.body:''};
+  nsheet.innerHTML=`<div class="sh-in"><div class="sh-head"><button type="button" class="btn ghost" data-ns="cancel">Annulla</button><span class="sh-title">${n?'Modifica nota':'Nuova nota'}</span><button type="button" class="btn primary" data-ns="save">Salva</button></div>
+  <div class="sh-body"><label class="f">Titolo<input type="text" id="ntitle" maxlength="120" value="${esc(NS.edit.title)}"></label>
+  <label class="f">Testo<textarea id="nbody" rows="12">${esc(NS.edit.body)}</textarea></label>
+  ${n?`<div class="btns"><button type="button" class="btn danger" data-ns="del">Elimina nota</button></div>`:''}
+  <p class="note" id="nmsg" role="status"></p></div></div>`;
+  nsheet.hidden=false; document.body.style.overflow='hidden';
+  setTimeout(()=>document.getElementById(n?'nbody':'ntitle').focus(),30);
+}
+function openKey(){
+  NS.edit={mode:'key'};
+  nsheet.innerHTML=`<div class="sh-in"><div class="sh-head"><button type="button" class="btn ghost" data-ns="cancel">Chiudi</button><span class="sh-title">Chiave GitHub</span><button type="button" class="btn primary" data-ns="savekey">Salva</button></div>
+  <div class="sh-body"><p class="lead" style="margin:0">La chiave serve solo per scrivere. Si inserisce una volta per dispositivo e resta salvata lì.</p>
+  <ol class="nsteps">
+    <li>Accedi a GitHub con l'account <b>ikodaistudio</b> e apri <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">questa pagina</a>.</li>
+    <li>Nome a piacere, per esempio AmpRack note. Scadenza a scelta.</li>
+    <li>In <i>Repository access</i> scegli <i>Only select repositories</i> e seleziona <b>ikodaistudio.github.io</b>.</li>
+    <li>In <i>Permissions › Repository permissions</i> imposta <b>Contents</b> su <i>Read and write</i>.</li>
+    <li>Premi <i>Generate token</i>, copia la chiave e incollala qui sotto.</li>
+  </ol>
+  <label class="f">Chiave<input type="password" id="nkey" autocomplete="off" spellcheck="false" value="${esc(ghToken())}" placeholder="github_pat_…"></label>
+  ${ghToken()?`<div class="btns"><button type="button" class="btn danger" data-ns="delkey">Togli la chiave da questo dispositivo</button></div>`:''}
+  <p class="note" id="nmsg" role="status"></p></div></div>`;
+  nsheet.hidden=false; document.body.style.overflow='hidden';
+}
+function closeN(){ NS.edit=null; nsheet.hidden=true; nsheet.innerHTML=''; document.body.style.overflow=''; }
+const nMsg=t=>{ const m=document.getElementById('nmsg'); if(m) m.textContent=t; };
+function nBusy(on){ NS.busy=on; nsheet.querySelectorAll('button').forEach(b=>b.disabled=on); }
+nsheet.addEventListener('click',async e=>{
+  const b=e.target.closest('button'); if(!b||b.disabled) return; const a=b.dataset.ns;
+  if(a==='cancel'){ closeN(); return; }
+  if(a==='savekey'){
+    const k=document.getElementById('nkey').value.trim(); if(!k){ nMsg('Incolla la chiave'); return; }
+    nBusy(true); nMsg('Controllo la chiave…');
+    try{ const r=await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}`,{headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+k},cache:'no-store'});
+      if(r.status===401) throw new Error('Chiave non valida');
+      if(!r.ok) throw new Error('La chiave non vede il progetto ikodaistudio.github.io');
+      const j=await r.json(); if(j.permissions&&!j.permissions.push) throw new Error('La chiave può solo leggere: serve Contents in Read and write');
+      try{ localStorage.setItem(TKEY,k); }catch(err){ throw new Error('Il browser non permette di salvare la chiave'); }
+      nBusy(false); closeN(); render(); toast('Chiave salvata');
+    }catch(err){ nBusy(false); nMsg(err.message||'Errore di rete'); }
+    return; }
+  if(a==='delkey'){ try{ localStorage.removeItem(TKEY); }catch(err){} closeN(); render(); toast('Chiave tolta'); return; }
+  if(a==='save'){
+    const ed=NS.edit, title=document.getElementById('ntitle').value.trim(), body=document.getElementById('nbody').value.replace(/\s+$/,'');
+    if(!title&&!body){ nMsg('La nota è vuota'); return; }
+    const now=Date.now(), id=ed.id||('n'+now.toString(36)+Math.random().toString(36).slice(2,5));
+    nBusy(true); nMsg('Salvataggio…');
+    try{ await pushNotes(list=>{ const i=list.findIndex(x=>x.id===id);
+        if(i>=0) list[i]={...list[i],title,body,updated:now}; else list.push({id,title,body,created:now,updated:now}); return list; },
+        (ed.id?'Nota modificata: ':'Nuova nota: ')+(title||'senza titolo'));
+      nBusy(false); closeN(); render(); toast('Nota salvata');
+    }catch(err){ nBusy(false); nMsg((err.message||'Errore di rete')+'. Il testo è ancora qui, non chiudere.'); }
+    return; }
+  if(a==='del'){
+    const ed=NS.edit; if(!confirm('Eliminare questa nota? Non si può annullare.')) return;
+    nBusy(true); nMsg('Elimino…');
+    try{ const old=NS.list.find(x=>x.id===ed.id); await pushNotes(list=>list.filter(x=>x.id!==ed.id),'Nota eliminata: '+(old&&old.title||'senza titolo'));
+      nBusy(false); closeN(); render(); toast('Nota eliminata');
+    }catch(err){ nBusy(false); nMsg(err.message||'Errore di rete'); }
+    return; }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && NS.edit && !NS.busy) closeN(); });
+view.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.nedit){ openNote(b.dataset.nedit); return; }
+  const a=b.dataset.n; if(!a) return;
+  if(a==='new') openNote(null);
+  else if(a==='key') openKey();
+  else if(a==='reload') loadNotes();
+});
+view.addEventListener('input',e=>{ if(e.target.id==='nsearch'){ NS.q=e.target.value; nFilter(); } });
+document.querySelector('nav.tabs').addEventListener('click',e=>{ const b=e.target.closest('button[data-tab="note"]'); if(b) loadNotes(); });
+window.addEventListener('online',()=>{ if(st.tab==='note') loadNotes(); });
+
+render();
+loadNotes();
+})();
+
+</script>
+
+<!-- Demo: nessun service worker, così non interferisce con l'AmpRack originale -->
+</body>
+</html>
