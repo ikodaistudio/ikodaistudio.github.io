@@ -3,28 +3,28 @@
   {
    "id": "n1",
    "title": "Sub, distanze laterali e tra le file",
-   "body": "I sub vanno tenuti a 1,50 m centro-centro.\nCon due file, idealmente anche tra la griglia della fila davanti e quella della fila dietro ci vuole 1,50 m, così le due file lavorano bene insieme.\nSpesso non si riesce, ma non bisognerebbe scendere sotto 1 m.\nVale sia per le distanze laterali sia per quelle in profondità tra le file.\n\nConsiglio di un PA man, dicembre 2026.",
+   "body": "I sub vanno tenuti a 1,50 m centro-centro.\nCon due file, idealmente anche tra la griglia della fila davanti e quella della fila dietro ci vuole 1,50 m, così le due file lavorano bene insieme.\nSpesso non si riesce, ma non bisognerebbe scendere sotto 1 m.\nVale sia per le distanze laterali sia per quelle in profondità tra le file.",
    "created": 1796230800000,
    "updated": 1796230800000
   },
   {
    "id": "n2",
    "title": "Impianto il più possibile a filo palco",
-   "body": "L'impianto va montato il più all'esterno possibile, praticamente a filo palco, non spostato verso l'interno.\nAnche se è montato dentro una baia, le casse devono stare quasi a toccare i correnti alla fine della baia, quindi al bordo del palco.\n\nConsiglio di un PA man, dicembre 2026.",
+   "body": "L'impianto va montato il più all'esterno possibile, praticamente a filo palco, non spostato verso l'interno.\nAnche se è montato dentro una baia, le casse devono stare quasi a toccare i correnti alla fine della baia, quindi al bordo del palco.",
    "created": 1796230799000,
    "updated": 1796230799000
   },
   {
    "id": "n3",
    "title": "Allineamento dei sub, posizione del microfono",
-   "body": "Per allineare i sub al main lui si mette con il microfono in regia, poco più avanti.\nAccende i sub e lavora da lì.\nIl microfono va appoggiato a terra, sul pavimento, non sull'asta.\nDa chiarire se lo fa con un solo cluster acceso o con tutti e due.\n\nNon confondere con l'allineamento dei delay, dove il microfono va subito dopo la torre del delay.\n\nConsiglio di un PA man, dicembre 2026.",
+   "body": "Per allineare i sub al main lui si mette con il microfono in regia, poco più avanti.\nAccende i sub e lavora da lì.\nIl microfono va appoggiato a terra, sul pavimento, non sull'asta.\nDa chiarire se lo fa con un solo cluster acceso o con tutti e due.\n\nNon confondere con l'allineamento dei delay, dove il microfono va subito dopo la torre del delay.",
    "created": 1796230798000,
    "updated": 1796231444914
   },
   {
    "id": "n4",
    "title": "Front fill, un millisecondo in meno",
-   "body": "Se il software di taratura dice che i front fill vanno ritardati di 15 ms, mettili a 14 ms.\nQuel millisecondo in meno dà molta più presenza al centro, per le differenze interaurali di tempo e di spazio. Non è scientificamente corretto, ma la risposta risulta più precisa.\n\nConsiglio di un PA man, dicembre 2026.",
+   "body": "Se il software di taratura dice che i front fill vanno ritardati di 15 ms, mettili a 14 ms.\nQuel millisecondo in meno dà molta più presenza al centro, per le differenze interaurali di tempo e di spazio. Non è scientificamente corretto, ma la risposta risulta più precisa.",
    "created": 1796231099194,
    "updated": 1796231099194
   }
